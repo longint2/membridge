@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -25,22 +25,24 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Inter, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
     }
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 24px;
+      padding: 14px 24px;
       border-bottom: 1px solid var(--border);
-      background: rgba(19, 24, 34, 0.9);
+      background: rgba(19, 24, 34, 0.92);
       backdrop-filter: blur(8px);
       position: sticky;
       top: 0;
       z-index: 20;
+      gap: 12px;
+      flex-wrap: wrap;
     }
     .brand {
       display: flex;
@@ -56,22 +58,23 @@
       place-items: center;
       font-weight: 800;
       color: #0b0e14;
+      flex-shrink: 0;
     }
     .brand h1 { font-size: 17px; margin: 0; }
     .brand span { font-size: 12px; color: var(--muted); }
-    .header-actions { display: flex; gap: 10px; align-items: center; }
-    button {
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    button, select {
       background: var(--panel-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 14px;
+      padding: 7px 12px;
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    button:hover { border-color: var(--accent); }
+    button:hover, select:hover { border-color: var(--accent); }
     button.primary {
       background: var(--accent);
       color: #0b0e14;
@@ -79,7 +82,16 @@
       font-weight: 600;
     }
     button.primary:hover { filter: brightness(1.08); }
-    button.danger { border-color: var(--red); color: var(--red); }
+    button.seg {
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+    button.seg.active {
+      background: rgba(88, 166, 255, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
     main {
       max-width: 1380px;
       margin: 0 auto;
@@ -87,9 +99,9 @@
     }
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .stat-card {
       background: var(--panel);
@@ -97,11 +109,11 @@
       border-radius: 12px;
       padding: 16px;
     }
-    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-label { font-size: 12px; color: var(--muted); letter-spacing: 0.03em; }
     .stat-val { font-size: 26px; font-weight: 700; margin-top: 6px; }
     .harness-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 12px;
       margin-bottom: 20px;
     }
@@ -115,13 +127,14 @@
     }
     .harness-card:hover { border-color: var(--accent); transform: translateY(-1px); }
     .harness-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
-    .harness-top { display: flex; justify-content: space-between; align-items: center; }
+    .harness-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .dot {
       display: inline-block;
       width: 9px;
       height: 9px;
       border-radius: 50%;
       margin-right: 6px;
+      flex-shrink: 0;
     }
     .badge {
       display: inline-block;
@@ -130,6 +143,7 @@
       border-radius: 999px;
       border: 1px solid var(--border);
       color: var(--muted);
+      white-space: nowrap;
     }
     .badge.ok { border-color: rgba(63,185,80,0.4); color: var(--green); }
     .badge.warn { border-color: rgba(210,153,34,0.4); color: var(--yellow); }
@@ -137,7 +151,7 @@
     .harness-meta { font-size: 12px; color: var(--muted); margin-top: 8px; word-break: break-all; }
     .workspace {
       display: grid;
-      grid-template-columns: 1.4fr 1fr;
+      grid-template-columns: 1.25fr 1.15fr;
       gap: 18px;
       align-items: start;
     }
@@ -151,7 +165,7 @@
       overflow: hidden;
     }
     .panel-header {
-      padding: 14px 16px;
+      padding: 13px 16px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -167,9 +181,9 @@
       border-radius: 8px;
       padding: 7px 12px;
       font-size: 13px;
-      min-width: 220px;
+      min-width: 210px;
     }
-    .memory-list { max-height: 620px; overflow-y: auto; }
+    .memory-list { max-height: 680px; overflow-y: auto; }
     .memory-row {
       padding: 13px 16px;
       border-bottom: 1px solid rgba(38, 48, 67, 0.6);
@@ -179,12 +193,21 @@
       cursor: pointer;
     }
     .memory-row:hover { background: rgba(88, 166, 255, 0.05); }
-    .memory-row.selected-row { background: rgba(88, 166, 255, 0.1); }
+    .memory-row.selected-row { background: rgba(88, 166, 255, 0.11); }
     .memory-main { flex: 1; min-width: 0; }
-    .memory-title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .memory-title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .memory-sub { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .memory-snippet { font-size: 12px; color: #b5c2d6; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .detail-body { padding: 16px; }
+    .inspector-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .mode-switch { display: flex; gap: 6px; align-items: center; }
     pre {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -192,13 +215,93 @@
       padding: 12px;
       overflow-x: auto;
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.55;
       white-space: pre-wrap;
       word-break: break-word;
-      max-height: 360px;
+      max-height: 400px;
+    }
+    /* Rendered Markdown styles */
+    .md-view {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      max-height: 440px;
+      overflow-y: auto;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .md-view > :first-child { margin-top: 0; }
+    .md-view > :last-child { margin-bottom: 0; }
+    .md-view h1, .md-view h2, .md-view h3, .md-view h4 {
+      margin: 14px 0 8px;
+      font-weight: 650;
+      line-height: 1.35;
+      color: #f0f6fc;
+    }
+    .md-view h1 { font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .md-view h2 { font-size: 16px; border-bottom: 1px solid rgba(38,48,67,0.7); padding-bottom: 4px; }
+    .md-view h3 { font-size: 14.5px; }
+    .md-view h4 { font-size: 13.5px; color: var(--accent); }
+    .md-view p { margin: 8px 0; }
+    .md-view ul, .md-view ol { margin: 8px 0; padding-left: 22px; }
+    .md-view li { margin: 4px 0; }
+    .md-view code {
+      background: rgba(110, 118, 129, 0.25);
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: #a5d6ff;
+    }
+    .md-view pre.md-code {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin: 10px 0;
+      max-height: 280px;
+      overflow-x: auto;
+    }
+    .md-view pre.md-code code {
+      background: transparent;
+      padding: 0;
+      color: #e6edf3;
+    }
+    .md-view blockquote {
+      margin: 10px 0;
+      padding: 4px 12px;
+      border-left: 3px solid var(--accent);
+      color: var(--muted);
+      background: rgba(88, 166, 255, 0.05);
+      border-radius: 0 6px 6px 0;
+    }
+    .md-view hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    .md-view a { color: var(--accent); text-decoration: none; }
+    .md-view a:hover { text-decoration: underline; }
+    .md-view table.md-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 12.5px;
+    }
+    .md-view table.md-table th, .md-view table.md-table td {
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      text-align: left;
+    }
+    .md-view table.md-table th {
+      background: var(--panel-2);
+      font-weight: 600;
     }
     .sync-box { padding: 16px; border-top: 1px solid var(--border); background: var(--panel-2); }
-    .target-checks { display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .target-checks { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
     .target-checks label {
       display: flex;
       align-items: center;
@@ -244,13 +347,18 @@
       <div class="logo">M</div>
       <div>
         <h1>MemBridge</h1>
-        <span>Visual Native Memory Manager &amp; Cross-Harness Sync</span>
+        <span id="brandSubtitle"></span>
       </div>
     </div>
     <div class="header-actions">
-      <button onclick="selectAllVisible()">Select Visible</button>
-      <button onclick="clearSelection()">Clear</button>
-      <button class="primary" onclick="loadOverview()">Refresh Scan</button>
+      <select id="langSelect" aria-label="Language" onchange="setLanguage(this.value)">
+        <option value="zh">中文</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+      </select>
+      <button id="btnSelectVisible" onclick="selectAllVisible()"></button>
+      <button id="btnClear" onclick="clearSelection()"></button>
+      <button id="btnRefresh" class="primary" onclick="loadOverview()"></button>
     </div>
   </header>
 
@@ -261,8 +369,8 @@
     <section class="workspace">
       <div class="panel">
         <div class="panel-header">
-          <div class="panel-title" id="listTitle">Native Memories</div>
-          <input id="searchInput" class="search-input" type="search" placeholder="Search title, content, project..." oninput="renderMemories()" />
+          <div class="panel-title" id="listTitle"></div>
+          <input id="searchInput" class="search-input" type="search" oninput="renderMemories()" />
         </div>
         <div class="memory-list" id="memoryList"></div>
       </div>
@@ -270,26 +378,26 @@
       <div style="display:flex; flex-direction:column; gap:18px;">
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">Memory Inspector</div>
-            <span class="badge" id="selectedCountBadge">0 selected for sync</span>
+            <div class="panel-title" id="inspectorTitle"></div>
+            <div class="mode-switch">
+              <button id="btnModeRendered" class="seg active" onclick="setInspectorMode('rendered')"></button>
+              <button id="btnModeRaw" class="seg" onclick="setInspectorMode('raw')"></button>
+              <span class="badge" id="selectedCountBadge"></span>
+            </div>
           </div>
-          <div class="detail-body" id="inspectorBody">
-            <div class="empty">Click any memory on the left to inspect its raw native Markdown, token estimate, and path.</div>
-          </div>
+          <div class="detail-body" id="inspectorBody"></div>
 
           <div class="sync-box">
-            <div style="font-size:13px; font-weight:600;">Cross-Harness Sync Bridge</div>
-            <div style="font-size:12px; color:var(--muted); margin-top:2px;">
-              Choose target harnesses. Native files are backed up automatically and updated only inside <code>&lt;!-- membridge:start --&gt;</code> blocks.
-            </div>
+            <div style="font-size:13px; font-weight:600;" id="syncBoxTitle"></div>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;" id="syncBoxDesc"></div>
             <div class="target-checks" id="targetChecks"></div>
             <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); margin-bottom:12px;">
               <input type="checkbox" id="redactToggle" checked />
-              Auto-redact potential API keys &amp; tokens before syncing
+              <span id="redactLabel"></span>
             </label>
             <div style="display:flex; gap:10px;">
-              <button onclick="runSync(false)">Preview Diff</button>
-              <button class="primary" onclick="runSync(true)">Apply Sync</button>
+              <button id="btnPreviewDiff" onclick="runSync(false)"></button>
+              <button id="btnApplySync" class="primary" onclick="runSync(true)"></button>
             </div>
             <div id="syncPreviewArea" style="margin-top:14px;"></div>
           </div>
@@ -297,8 +405,8 @@
 
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">Memory Doctor (Secrets, Duplicates &amp; Bloat)</div>
-            <span class="badge" id="doctorBadge">0 issues</span>
+            <div class="panel-title" id="doctorTitle"></div>
+            <span class="badge" id="doctorBadge"></span>
           </div>
           <div id="doctorList"></div>
         </div>
@@ -309,6 +417,156 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    const I18N = {
+      zh: {
+        pageTitle: 'MemBridge — 跨 Harness 原生记忆可视化管理',
+        subtitle: '跨 Harness 原生记忆可视化管理与双向同步桥',
+        selectVisible: '全选当前列表',
+        clear: '清空选择',
+        refresh: '重新扫描',
+        statHarnesses: '已检测到 Harness',
+        statMemories: '原生记忆总数',
+        statTokens: '预估上下文 Tokens',
+        statIssues: '健康体检告警',
+        allHarnesses: '全部 Harness',
+        allHarnessesHint: '点击任意卡片按 Harness 筛选记忆',
+        itemsSuffix: '条记忆',
+        notFound: '未检测到',
+        nativeMemories: '原生记忆列表',
+        searchPlaceholder: '搜索标题、内容、项目名...',
+        inspectorTitle: '记忆详情（Memory Inspector）',
+        modeRendered: '渲染视图',
+        modeRaw: 'Markdown 源码',
+        selectedForSync: (n) => `已选 ${n} 条待同步`,
+        inspectorEmpty: '点击左侧任意一条记忆，即可在此查看渲染后的 Markdown 内容、来源路径与 Token 估算。',
+        sourceLabel: '来源路径：',
+        tokensUnit: 'tokens',
+        syncBoxTitle: '跨 Harness 同步桥（Sync Bridge）',
+        syncBoxDesc: '勾选目标 Harness。同步前自动备份原文件，且仅更新 <code>&lt;!-- membridge:start --&gt;</code> 受控区块，绝不覆盖原生内容。',
+        redactLabel: '同步前自动脱敏潜在 API Key / Token / 密码',
+        previewDiff: '预览 Diff',
+        applySync: '执行同步',
+        doctorTitle: '记忆健康体检（敏感信息 / 重复 / Token 膨胀）',
+        findingsCount: (n) => `${n} 条发现`,
+        doctorClean: '全部正常 — 未检测到明文密钥、重复记忆或超长膨胀项。',
+        emptyList: '当前筛选条件下没有匹配的记忆。',
+        noChanges: '（已是最新，无变更）',
+        statusApplied: '已应用',
+        statusPreview: '预览',
+        statusUnchanged: '无变更',
+        redactedTag: (n) => `已脱敏 ${n} 处`,
+        toastPickTarget: '请至少选择一个目标 Harness。',
+        toastApplied: '同步完成，原文件已自动备份！',
+        toastPreview: 'Diff 预览已生成。',
+        toastError: (msg) => `操作失败：${msg}`,
+        sev: { error: '错误', warning: '警告', info: '提示' },
+        issueCode: {
+          secret_detected: '检测到潜在敏感凭证',
+          duplicate: '跨工具重复记忆',
+          token_bloat: '单条记忆 Token 偏大',
+          empty_memory: '内容过短（疑似空壳）',
+        },
+      },
+      en: {
+        pageTitle: 'MemBridge — Visual Cross-Harness Memory Manager',
+        subtitle: 'Visual Native Memory Manager & Cross-Harness Sync',
+        selectVisible: 'Select Visible',
+        clear: 'Clear',
+        refresh: 'Refresh Scan',
+        statHarnesses: 'Detected Harnesses',
+        statMemories: 'Native Memories',
+        statTokens: 'Estimated Context Tokens',
+        statIssues: 'Doctor Findings',
+        allHarnesses: 'All Harnesses',
+        allHarnessesHint: 'Click any harness card to filter memories',
+        itemsSuffix: 'items',
+        notFound: 'not found',
+        nativeMemories: 'Native Memories',
+        searchPlaceholder: 'Search title, content, project...',
+        inspectorTitle: 'Memory Inspector',
+        modeRendered: 'Rendered',
+        modeRaw: 'Raw MD',
+        selectedForSync: (n) => `${n} selected for sync`,
+        inspectorEmpty: 'Click any memory on the left to inspect its rendered Markdown, token estimate, and source path.',
+        sourceLabel: 'Source: ',
+        tokensUnit: 'tokens',
+        syncBoxTitle: 'Cross-Harness Sync Bridge',
+        syncBoxDesc: 'Choose target harnesses. Native files are backed up automatically and updated only inside <code>&lt;!-- membridge:start --&gt;</code> blocks.',
+        redactLabel: 'Auto-redact potential API keys & tokens before syncing',
+        previewDiff: 'Preview Diff',
+        applySync: 'Apply Sync',
+        doctorTitle: 'Memory Doctor (Secrets, Duplicates & Bloat)',
+        findingsCount: (n) => `${n} findings`,
+        doctorClean: 'All clear — no leaked secrets, duplicates, or oversized memories found.',
+        emptyList: 'No memories match the current filter.',
+        noChanges: '(already up to date)',
+        statusApplied: 'APPLIED',
+        statusPreview: 'PREVIEW',
+        statusUnchanged: 'UNCHANGED',
+        redactedTag: (n) => `${n} redacted`,
+        toastPickTarget: 'Select at least one target harness.',
+        toastApplied: 'Sync applied with automatic backups!',
+        toastPreview: 'Diff preview ready.',
+        toastError: (msg) => `Error: ${msg}`,
+        sev: { error: 'ERROR', warning: 'WARNING', info: 'INFO' },
+        issueCode: {
+          secret_detected: 'Secret Detected',
+          duplicate: 'Duplicate Memory',
+          token_bloat: 'Token Bloat',
+          empty_memory: 'Short / Stub Memory',
+        },
+      },
+      ja: {
+        pageTitle: 'MemBridge — マルチハーネス ネイティブ記憶マネージャー',
+        subtitle: 'ネイティブ記憶の可視化＆クロスハーネス同期ブリッジ',
+        selectVisible: '表示中を全選択',
+        clear: '選択解除',
+        refresh: '再スキャン',
+        statHarnesses: '検出されたハーネス',
+        statMemories: 'ネイティブ記憶数',
+        statTokens: '推定トークン数',
+        statIssues: 'ヘルスチェック警告',
+        allHarnesses: 'すべてのハーネス',
+        allHarnessesHint: 'カードをクリックしてハーネス別に絞り込み',
+        itemsSuffix: '件',
+        notFound: '未検出',
+        nativeMemories: 'ネイティブ記憶一覧',
+        searchPlaceholder: 'タイトル・本文・プロジェクトを検索...',
+        inspectorTitle: '記憶インスペクター',
+        modeRendered: 'プレビュー',
+        modeRaw: 'Markdown 原文',
+        selectedForSync: (n) => `${n} 件を同期対象に選択`,
+        inspectorEmpty: '左の記憶をクリックすると、Markdown プレビューとパス・トークン数が表示されます。',
+        sourceLabel: 'ソース：',
+        tokensUnit: 'tokens',
+        syncBoxTitle: 'クロスハーネス同期ブリッジ',
+        syncBoxDesc: '同期先を選択してください。既存ファイルは自動バックアップされ、<code>&lt;!-- membridge:start --&gt;</code> ブロック内のみ更新されます。',
+        redactLabel: '同期前に API キーやトークンを自動マスクする',
+        previewDiff: '差分プレビュー',
+        applySync: '同期を実行',
+        doctorTitle: '記憶ヘルスチェック（シークレット / 重複 / トークン肥大）',
+        findingsCount: (n) => `${n} 件の検出`,
+        doctorClean: '問題なし — シークレット漏洩・重複・肥大化は見つかりませんでした。',
+        emptyList: '条件に一致する記憶がありません。',
+        noChanges: '（最新のため変更なし）',
+        statusApplied: '適用済',
+        statusPreview: 'プレビュー',
+        statusUnchanged: '変更なし',
+        redactedTag: (n) => `${n} 件マスク済`,
+        toastPickTarget: '同期先ハーネスを1つ以上選択してください。',
+        toastApplied: 'バックアップを作成して同期を適用しました！',
+        toastPreview: '差分プレビューを生成しました。',
+        toastError: (msg) => `エラー：${msg}`,
+        sev: { error: 'エラー', warning: '警告', info: '情報' },
+        issueCode: {
+          secret_detected: 'シークレット検出',
+          duplicate: '重複した記憶',
+          token_bloat: 'トークン肥大',
+          empty_memory: '内容が極端に短い記憶',
+        },
+      },
+    };
+
     const HARNESS_COLORS = {
       codex: 'var(--codex)',
       claude: 'var(--claude)',
@@ -316,7 +574,18 @@
       gemini: 'var(--gemini)',
     };
 
+    function detectInitialLang() {
+      const saved = localStorage.getItem('membridge_lang');
+      if (saved && I18N[saved]) return saved;
+      const nav = (navigator.language || 'en').toLowerCase();
+      if (nav.startsWith('zh')) return 'zh';
+      if (nav.startsWith('ja')) return 'ja';
+      return 'en';
+    }
+
     let state = {
+      lang: detectInitialLang(),
+      inspectorMode: localStorage.getItem('membridge_inspector_mode') || 'rendered',
       harnesses: [],
       memories: [],
       issues: [],
@@ -326,12 +595,191 @@
       selectedIds: new Set(),
     };
 
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key];
+    }
+
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function formatInlineMarkdown(escapedText) {
+      const codeSpans = [];
+      let s = escapedText.replace(/`([^`]+)`/g, (_, code) => {
+        const idx = codeSpans.length;
+        codeSpans.push(`<code>${code}</code>`);
+        return `@@INLINECODE_${idx}@@`;
+      });
+      s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+      s = s.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+      s = s.replace(/@@INLINECODE_(\d+)@@/g, (_, idx) => codeSpans[Number(idx)]);
+      return s;
+    }
+
+    function renderMarkdown(md) {
+      const normalized = String(md || '').replace(/\r\n?/g, '\n');
+      const codeBlocks = [];
+      const withPlaceholders = normalized.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(`<pre class="md-code"><code>${escapeHtml(code.replace(/\n$/, ''))}</code></pre>`);
+        return `\n@@CODEBLOCK_${idx}@@\n`;
+      });
+
+      const lines = withPlaceholders.split('\n');
+      const html = [];
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (!trimmed) {
+          i++;
+          continue;
+        }
+
+        const cbMatch = trimmed.match(/^@@CODEBLOCK_(\d+)@@$/);
+        if (cbMatch) {
+          html.push(codeBlocks[Number(cbMatch[1])]);
+          i++;
+          continue;
+        }
+
+        if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+          html.push('<hr />');
+          i++;
+          continue;
+        }
+
+        const headingMatch = line.match(/^(#{1,6})\s+(.*)$/);
+        if (headingMatch) {
+          const level = Math.min(4, headingMatch[1].length);
+          html.push(`<h${level}>${formatInlineMarkdown(escapeHtml(headingMatch[2].trim()))}</h${level}>`);
+          i++;
+          continue;
+        }
+
+        // Markdown table
+        if (
+          trimmed.includes('|') &&
+          i + 1 < lines.length &&
+          /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[i + 1])
+        ) {
+          const parseRow = (row) =>
+            row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => formatInlineMarkdown(escapeHtml(c.trim())));
+          const headers = parseRow(line);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].trim().includes('|')) {
+            rows.push(parseRow(lines[i]));
+            i++;
+          }
+          html.push(
+            '<table class="md-table"><thead><tr>' +
+            headers.map(h => `<th>${h}</th>`).join('') +
+            '</tr></thead><tbody>' +
+            rows.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('') +
+            '</tbody></table>'
+          );
+          continue;
+        }
+
+        // Blockquote
+        if (trimmed.startsWith('>')) {
+          const qLines = [];
+          while (i < lines.length && lines[i].trim().startsWith('>')) {
+            qLines.push(formatInlineMarkdown(escapeHtml(lines[i].trim().replace(/^>\s?/, ''))));
+            i++;
+          }
+          html.push(`<blockquote>${qLines.join('<br />')}</blockquote>`);
+          continue;
+        }
+
+        // Unordered list
+        if (/^\s*[-*+]\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+            items.push(`<li>${formatInlineMarkdown(escapeHtml(lines[i].replace(/^\s*[-*+]\s+/, '')))}</li>`);
+            i++;
+          }
+          html.push(`<ul>${items.join('')}</ul>`);
+          continue;
+        }
+
+        // Ordered list
+        if (/^\s*\d+\.\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+            items.push(`<li>${formatInlineMarkdown(escapeHtml(lines[i].replace(/^\s*\d+\.\s+/, '')))}</li>`);
+            i++;
+          }
+          html.push(`<ol>${items.join('')}</ol>`);
+          continue;
+        }
+
+        // Paragraph
+        const pLines = [];
+        while (
+          i < lines.length &&
+          lines[i].trim() &&
+          !/^@@CODEBLOCK_\d+@@$/.test(lines[i].trim()) &&
+          !/^(#{1,6})\s+/.test(lines[i]) &&
+          !/^\s*[-*+]\s+/.test(lines[i]) &&
+          !/^\s*\d+\.\s+/.test(lines[i]) &&
+          !lines[i].trim().startsWith('>') &&
+          !/^(-{3,}|\*{3,}|_{3,})$/.test(lines[i].trim())
+        ) {
+          pLines.push(formatInlineMarkdown(escapeHtml(lines[i])));
+          i++;
+        }
+        html.push(`<p>${pLines.join('<br />')}</p>`);
+      }
+
+      return html.join('\n');
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      state.lang = lang;
+      localStorage.setItem('membridge_lang', lang);
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+      applyStaticTranslations();
+      renderAll();
+    }
+
+    function setInspectorMode(mode) {
+      state.inspectorMode = mode;
+      localStorage.setItem('membridge_inspector_mode', mode);
+      document.getElementById('btnModeRendered').classList.toggle('active', mode === 'rendered');
+      document.getElementById('btnModeRaw').classList.toggle('active', mode === 'raw');
+      renderInspector();
+    }
+
+    function applyStaticTranslations() {
+      document.title = t('pageTitle');
+      document.getElementById('langSelect').value = state.lang;
+      document.getElementById('brandSubtitle').textContent = t('subtitle');
+      document.getElementById('btnSelectVisible').textContent = t('selectVisible');
+      document.getElementById('btnClear').textContent = t('clear');
+      document.getElementById('btnRefresh').textContent = t('refresh');
+      document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+      document.getElementById('inspectorTitle').textContent = t('inspectorTitle');
+      document.getElementById('btnModeRendered').textContent = t('modeRendered');
+      document.getElementById('btnModeRaw').textContent = t('modeRaw');
+      document.getElementById('btnModeRendered').classList.toggle('active', state.inspectorMode === 'rendered');
+      document.getElementById('btnModeRaw').classList.toggle('active', state.inspectorMode === 'raw');
+      document.getElementById('syncBoxTitle').textContent = t('syncBoxTitle');
+      document.getElementById('syncBoxDesc').innerHTML = t('syncBoxDesc');
+      document.getElementById('redactLabel').textContent = t('redactLabel');
+      document.getElementById('btnPreviewDiff').textContent = t('previewDiff');
+      document.getElementById('btnApplySync').textContent = t('applySync');
+      document.getElementById('doctorTitle').textContent = t('doctorTitle');
     }
 
     function showToast(msg) {
@@ -348,6 +796,9 @@
       state.memories = data.memories || [];
       state.issues = data.issues || [];
       state.stats = data.stats || {};
+      if (!state.activeMemoryId && state.memories.length > 0) {
+        state.activeMemoryId = state.memories[0].id;
+      }
       renderAll();
     }
 
@@ -364,19 +815,19 @@
       const s = state.stats;
       document.getElementById('statsGrid').innerHTML = `
         <div class="stat-card">
-          <div class="stat-label">Detected Harnesses</div>
+          <div class="stat-label">${escapeHtml(t('statHarnesses'))}</div>
           <div class="stat-val">${s.detected_harnesses || 0} / ${state.harnesses.length}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Native Memories</div>
+          <div class="stat-label">${escapeHtml(t('statMemories'))}</div>
           <div class="stat-val">${s.total_memories || 0}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Estimated Context Tokens</div>
+          <div class="stat-label">${escapeHtml(t('statTokens'))}</div>
           <div class="stat-val">${(s.total_tokens || 0).toLocaleString()}</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Doctor Findings</div>
+          <div class="stat-label">${escapeHtml(t('statIssues'))}</div>
           <div class="stat-val" style="color:${(s.issue_count || 0) > 0 ? 'var(--yellow)' : 'var(--green)'}">${s.issue_count || 0}</div>
         </div>
       `;
@@ -387,17 +838,17 @@
       const allCard = `
         <div class="harness-card ${state.filterHarness === 'all' ? 'active' : ''}" onclick="setFilter('all')">
           <div class="harness-top">
-            <strong>All Harnesses</strong>
-            <span class="badge ok">${state.memories.length} items</span>
+            <strong>${escapeHtml(t('allHarnesses'))}</strong>
+            <span class="badge ok">${state.memories.length} ${escapeHtml(t('itemsSuffix'))}</span>
           </div>
-          <div class="harness-meta">Click any harness card to filter memories</div>
+          <div class="harness-meta">${escapeHtml(t('allHarnessesHint'))}</div>
         </div>
       `;
       const cards = state.harnesses.map(h => `
         <div class="harness-card ${state.filterHarness === h.name ? 'active' : ''}" onclick="setFilter('${h.name}')">
           <div class="harness-top">
             <strong><span class="dot" style="background:${HARNESS_COLORS[h.name] || 'var(--accent)'}"></span>${escapeHtml(h.display_name)}</strong>
-            <span class="badge ${h.detected ? 'ok' : ''}">${h.detected ? h.memory_count + ' items' : 'not found'}</span>
+            <span class="badge ${h.detected ? 'ok' : ''}">${h.detected ? `${h.memory_count} ${escapeHtml(t('itemsSuffix'))}` : escapeHtml(t('notFound'))}</span>
           </div>
           <div class="harness-meta">~${h.total_tokens} tok &middot; ${escapeHtml(h.target_path)}</div>
         </div>
@@ -436,12 +887,12 @@
 
     function renderMemories() {
       const filtered = getFilteredMemories();
-      document.getElementById('listTitle').textContent = `Native Memories (${filtered.length})`;
-      document.getElementById('selectedCountBadge').textContent = `${state.selectedIds.size} selected for sync`;
+      document.getElementById('listTitle').textContent = `${t('nativeMemories')} (${filtered.length})`;
+      document.getElementById('selectedCountBadge').textContent = t('selectedForSync')(state.selectedIds.size);
 
       const list = document.getElementById('memoryList');
       if (!filtered.length) {
-        list.innerHTML = `<div class="empty">No memories match the current filter.</div>`;
+        list.innerHTML = `<div class="empty">${escapeHtml(t('emptyList'))}</div>`;
         return;
       }
 
@@ -473,7 +924,7 @@
       const id = decodeURIComponent(encodedId);
       if (state.selectedIds.has(id)) state.selectedIds.delete(id);
       else state.selectedIds.add(id);
-      document.getElementById('selectedCountBadge').textContent = `${state.selectedIds.size} selected for sync`;
+      document.getElementById('selectedCountBadge').textContent = t('selectedForSync')(state.selectedIds.size);
     }
 
     function selectAllVisible() {
@@ -495,38 +946,47 @@
     function renderInspector() {
       const body = document.getElementById('inspectorBody');
       const m = state.memories.find(item => item.id === state.activeMemoryId);
-      if (!m) return;
+      if (!m) {
+        body.innerHTML = `<div class="empty">${escapeHtml(t('inspectorEmpty'))}</div>`;
+        return;
+      }
+      const contentHtml = state.inspectorMode === 'rendered'
+        ? `<div class="md-view">${renderMarkdown(m.content)}</div>`
+        : `<pre>${escapeHtml(m.content)}</pre>`;
+
       body.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+        <div class="inspector-bar">
           <strong style="font-size:15px;">${escapeHtml(m.title)}</strong>
           <div>
             <span class="badge">${escapeHtml(m.harness)}</span>
             <span class="badge">${escapeHtml(m.category)}</span>
-            <span class="badge">~${m.token_estimate} tokens</span>
+            <span class="badge">~${m.token_estimate} ${escapeHtml(t('tokensUnit'))}</span>
           </div>
         </div>
         <div style="font-size:12px; color:var(--muted); margin-bottom:10px; word-break:break-all;">
-          Source: <code>${escapeHtml(m.source_path)}</code>
+          ${escapeHtml(t('sourceLabel'))}<code>${escapeHtml(m.source_path)}</code>
         </div>
-        <pre>${escapeHtml(m.content)}</pre>
+        ${contentHtml}
       `;
     }
 
     function renderDoctor() {
       const badge = document.getElementById('doctorBadge');
-      badge.textContent = `${state.issues.length} findings`;
+      badge.textContent = t('findingsCount')(state.issues.length);
       badge.className = 'badge ' + (state.issues.some(i => i.severity === 'error') ? 'err' : state.issues.length ? 'warn' : 'ok');
 
       const el = document.getElementById('doctorList');
       if (!state.issues.length) {
-        el.innerHTML = `<div class="empty">All clear — no leaked secrets, duplicates, or oversized memories found.</div>`;
+        el.innerHTML = `<div class="empty">${escapeHtml(t('doctorClean'))}</div>`;
         return;
       }
+      const sevMap = t('sev');
+      const codeMap = t('issueCode');
       el.innerHTML = state.issues.map(i => `
         <div class="issue-item">
-          <span class="badge ${i.severity === 'error' ? 'err' : i.severity === 'warning' ? 'warn' : ''}">${escapeHtml(i.severity.toUpperCase())}</span>
+          <span class="badge ${i.severity === 'error' ? 'err' : i.severity === 'warning' ? 'warn' : ''}">${escapeHtml(sevMap[i.severity] || i.severity.toUpperCase())}</span>
           <div>
-            <div style="font-weight:600; font-size:12px; color:var(--muted);">${escapeHtml(i.code)}</div>
+            <div style="font-weight:600; font-size:12px; color:var(--muted);">${escapeHtml(codeMap[i.code] || i.code)}</div>
             <div>${escapeHtml(i.message)}</div>
           </div>
         </div>
@@ -534,7 +994,7 @@
     }
 
     function formatDiff(diffText) {
-      if (!diffText) return '<span style="color:var(--muted)">(already up to date)</span>';
+      if (!diffText) return `<span style="color:var(--muted)">${escapeHtml(t('noChanges'))}</span>`;
       return diffText.split('\n').map(line => {
         const safe = escapeHtml(line);
         if (line.startsWith('+') && !line.startsWith('+++')) return `<span class="diff-add">${safe}</span>`;
@@ -547,7 +1007,7 @@
     async function runSync(apply) {
       const targets = Array.from(document.querySelectorAll('input[name="syncTarget"]:checked')).map(el => el.value);
       if (!targets.length) {
-        showToast('Select at least one target harness.');
+        showToast(t('toastPickTarget'));
         return;
       }
       const memoryIds = state.selectedIds.size > 0 ? Array.from(state.selectedIds) : null;
@@ -566,7 +1026,7 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        showToast('Error: ' + (data.error || 'Sync failed'));
+        showToast(t('toastError')(data.error || 'Sync failed'));
         return;
       }
 
@@ -575,18 +1035,19 @@
         <div style="margin-bottom:12px;">
           <div style="font-size:12px; margin-bottom:6px;">
             <strong>${escapeHtml(r.target_harness)}</strong> &rarr; <code>${escapeHtml(r.target_path)}</code>
-            <span class="badge ${r.applied ? 'ok' : ''}">${r.applied ? 'APPLIED' : r.changed ? 'PREVIEW' : 'UNCHANGED'}</span>
-            <span class="badge">${r.item_count} items</span>
-            ${r.redacted_count ? `<span class="badge warn">${r.redacted_count} redacted</span>` : ''}
+            <span class="badge ${r.applied ? 'ok' : ''}">${escapeHtml(r.applied ? t('statusApplied') : r.changed ? t('statusPreview') : t('statusUnchanged'))}</span>
+            <span class="badge">${r.item_count} ${escapeHtml(t('itemsSuffix'))}</span>
+            ${r.redacted_count ? `<span class="badge warn">${escapeHtml(t('redactedTag')(r.redacted_count))}</span>` : ''}
           </div>
           <pre>${formatDiff(r.diff)}</pre>
         </div>
       `).join('');
 
-      showToast(apply ? 'Sync applied with automatic backups!' : 'Diff preview ready.');
+      showToast(apply ? t('toastApplied') : t('toastPreview'));
       if (apply) loadOverview();
     }
 
+    applyStaticTranslations();
     loadOverview();
   </script>
 </body>
