@@ -1,17 +1,18 @@
-"""Codex CLI native memory adapter (~/.codex)."""
+"""Codex CLI / Desktop native memory, skills, goals, and automations adapter (~/.codex)."""
 
 from __future__ import annotations
 
 from pathlib import Path
+import re
 import sqlite3
 
 from ..models import MemoryItem
-from .base import BaseAdapter, first_heading, strip_managed_block
+from .base import BaseAdapter, first_heading, parse_frontmatter, strip_managed_block
 
 
 class CodexAdapter(BaseAdapter):
     name = "codex"
-    display_name = "Codex CLI"
+    display_name = "Codex"
 
     def root_path(self) -> Path:
         return self.home / ".codex"
@@ -73,6 +74,65 @@ class CodexAdapter(BaseAdapter):
         if sqlite_path.is_file():
             items.extend(self._load_sqlite_memories(sqlite_path))
 
+        # 4. User custom skills in ~/.codex/skills/*/SKILL.md (skip .system)
+        skills_dir = root / "skills"
+        if skills_dir.is_dir():
+            for skill_dir in sorted(skills_dir.iterdir()):
+                if not skill_dir.is_dir() or skill_dir.name.startswith("."):
+                    continue
+                skill_md = skill_dir / "SKILL.md"
+                if not skill_md.is_file():
+                    continue
+                raw = strip_managed_block(skill_md.read_text(encoding="utf-8", errors="ignore"))
+                if not raw:
+                    continue
+                meta, body = parse_frontmatter(raw)
+                title = meta.get("name") or first_heading(body or raw, skill_dir.name)
+                items.append(
+                    MemoryItem(
+                        id=f"codex:skill:{skill_dir.name}",
+                        harness=self.name,
+                        title=f"Skill: {title}",
+                        content=body or raw,
+                        source_path=str(skill_md),
+                        scope="global",
+                        category="skill",
+                        description=meta.get("description", ""),
+                        updated_at=skill_md.stat().st_mtime,
+                    )
+                )
+
+        # 5. Active thread goals in ~/.codex/goals_1.sqlite
+        goals_db = root / "goals_1.sqlite"
+        if goals_db.is_file():
+            items.extend(self._load_goals(goals_db))
+
+        # 6. Automations in ~/.codex/automations/*/automation.toml
+        auto_dir = root / "automations"
+        if auto_dir.is_dir():
+            for sub in sorted(auto_dir.iterdir()):
+                toml_file = sub / "automation.toml"
+                if not toml_file.is_file():
+                    continue
+                raw = toml_file.read_text(encoding="utf-8", errors="ignore").strip()
+                if not raw:
+                    continue
+                name_match = re.search(r'(?m)^name\s*=\s*"([^"]+)"', raw)
+                title = name_match.group(1) if name_match else f"Automation {sub.name[:8]}"
+                items.append(
+                    MemoryItem(
+                        id=f"codex:automation:{sub.name}",
+                        harness=self.name,
+                        title=f"Automation: {title}",
+                        content=raw,
+                        source_path=str(toml_file),
+                        scope="global",
+                        category="automation",
+                        updated_at=toml_file.stat().st_mtime,
+                        read_only=True,
+                    )
+                )
+
         return items
 
     def _load_sqlite_memories(self, sqlite_path: Path) -> list[MemoryItem]:
@@ -112,10 +172,53 @@ class CodexAdapter(BaseAdapter):
                     content=body,
                     source_path=f"{sqlite_path}#stage1_outputs/{row['thread_id']}",
                     scope="global",
-                    category="rollout",
+                    category="memory",
                     updated_at=float(row["source_updated_at"] or row["generated_at"] or 0),
                     read_only=True,
                     metadata={"thread_id": row["thread_id"], "slug": slug},
+                )
+            )
+        return results
+
+    def _load_goals(self, goals_db: Path) -> list[MemoryItem]:
+        results: list[MemoryItem] = []
+        try:
+            con = sqlite3.connect(f"file:{goals_db}?mode=ro", uri=True)
+            con.row_factory = sqlite3.Row
+            tables = {
+                row[0]
+                for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'")
+            }
+            if "thread_goals" not in tables:
+                con.close()
+                return []
+            rows = con.execute(
+                """
+                SELECT thread_id, goal_id, objective, status, updated_at_ms
+                FROM thread_goals
+                ORDER BY updated_at_ms DESC
+                """
+            ).fetchall()
+            con.close()
+        except sqlite3.Error:
+            return []
+
+        for row in rows:
+            objective = (row["objective"] or "").strip()
+            if not objective:
+                continue
+            ts = float(row["updated_at_ms"] or 0) / 1000.0
+            results.append(
+                MemoryItem(
+                    id=f"codex:goal:{row['goal_id']}",
+                    harness=self.name,
+                    title=first_heading(objective, f"Codex Goal ({row['status']})"),
+                    content=objective,
+                    source_path=f"{goals_db}#thread_goals/{row['goal_id']}",
+                    scope="global",
+                    category="goal",
+                    updated_at=ts,
+                    read_only=True,
                 )
             )
         return results

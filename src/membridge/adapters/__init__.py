@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .antigravity import AntigravityAdapter
 from .base import BaseAdapter
 from .claude import ClaudeAdapter
 from .codex import CodexAdapter
@@ -13,6 +14,7 @@ from .opencode import OpenCodeAdapter
 ADAPTER_CLASSES: dict[str, type[BaseAdapter]] = {
     "codex": CodexAdapter,
     "claude": ClaudeAdapter,
+    "antigravity": AntigravityAdapter,
     "opencode": OpenCodeAdapter,
     "gemini": GeminiAdapter,
 }

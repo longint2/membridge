@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 import webbrowser
 
 from .. import __version__
+from ..adapters import ADAPTER_CLASSES
 from ..doctor import diagnose_memories
 from ..sync import scan_all, sync_memories
 
@@ -90,7 +91,7 @@ def make_handler(home: Path | None = None) -> type[BaseHTTPRequestHandler]:
 
             try:
                 payload = self._read_json_body()
-                sources = payload.get("sources") or ["codex", "claude", "opencode", "gemini"]
+                sources = payload.get("sources") or list(ADAPTER_CLASSES.keys())
                 targets = payload.get("targets") or []
                 memory_ids_raw = payload.get("memory_ids")
                 memory_ids = set(memory_ids_raw) if memory_ids_raw is not None else None

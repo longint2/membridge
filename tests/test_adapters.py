@@ -88,10 +88,18 @@ def test_opencode_and_gemini_adapters(tmp_path: Path) -> None:
     gem_rules = tmp_path / ".gemini" / "config" / "rules"
     gem_rules.mkdir(parents=True)
     (gem_rules / "ssh.md").write_text("# SSH Rule\n\nUse ssh alias devbox.\n", encoding="utf-8")
+    ag_brain = tmp_path / ".gemini" / "antigravity" / "brain" / "12345678-abcd"
+    ag_brain.mkdir(parents=True)
+    (ag_brain / "design.md").write_text("# Design Doc\n\nUse SQLite locally.\n", encoding="utf-8")
+    (tmp_path / ".gemini" / "GEMINI.md").write_text("# Gemini Note\n\nKeep answers concise.\n", encoding="utf-8")
 
     oc_items = get_adapter("opencode", home=tmp_path).load_memories()
     assert len(oc_items) == 2
 
+    ag_items = get_adapter("antigravity", home=tmp_path).load_memories()
+    assert len(ag_items) == 2
+    assert {i.category for i in ag_items} == {"rule", "artifact"}
+
     gem_items = get_adapter("gemini", home=tmp_path).load_memories()
     assert len(gem_items) == 1
-    assert gem_items[0].category == "rule"
+    assert gem_items[0].category == "instructions"
