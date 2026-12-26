@@ -41,6 +41,13 @@ Instead of forcing you onto another heavy MCP memory server that duplicates nati
 ## Quickstart
 
 ```bash
+# Run immediately without cloning (via uvx)
+uvx membridge-cli ui
+
+# Or install globally
+pip install membridge-cli
+
+# Or install from source
 git clone https://github.com/longint2/membridge.git
 cd membridge
 pip install -e ".[rich]"

@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "membridge"
+name = "membridge-cli"
 version = "0.2.0"
 description = "Visual native memory manager and cross-harness sync bridge for Codex, Claude Code, Antigravity, OpenCode, Cursor, Windsurf, and Gemini CLI."
 readme = "README.md"
@@ -30,8 +30,14 @@ dependencies = []
 rich = ["rich>=13.0"]
 dev = ["pytest>=8.0", "rich>=13.0"]
 
+[project.urls]
+Homepage = "https://github.com/longint2/membridge"
+Repository = "https://github.com/longint2/membridge"
+Issues = "https://github.com/longint2/membridge/issues"
+
 [project.scripts]
 membridge = "membridge.cli:main"
+membridge-cli = "membridge.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
