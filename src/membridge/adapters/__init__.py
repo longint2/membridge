@@ -8,14 +8,18 @@ from .antigravity import AntigravityAdapter
 from .base import BaseAdapter
 from .claude import ClaudeAdapter
 from .codex import CodexAdapter
+from .cursor import CursorAdapter
 from .gemini import GeminiAdapter
 from .opencode import OpenCodeAdapter
+from .windsurf import WindsurfAdapter
 
 ADAPTER_CLASSES: dict[str, type[BaseAdapter]] = {
     "codex": CodexAdapter,
     "claude": ClaudeAdapter,
     "antigravity": AntigravityAdapter,
     "opencode": OpenCodeAdapter,
+    "cursor": CursorAdapter,
+    "windsurf": WindsurfAdapter,
     "gemini": GeminiAdapter,
 }
 

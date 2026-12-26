@@ -153,7 +153,15 @@ def sync_memories(
             continue
 
         block_body, redacted_count = render_synced_markdown(eligible, redact=redact)
-        proposed = upsert_managed_block(existing, block_body)
+        base_existing = existing
+        if not base_existing and target_file.suffix.lower() == ".mdc":
+            base_existing = (
+                "---\n"
+                "description: Cross-harness shared memories synced by MemBridge\n"
+                "alwaysApply: true\n"
+                "---"
+            )
+        proposed = upsert_managed_block(base_existing, block_body)
         changed = proposed != existing
 
         diff = "".join(

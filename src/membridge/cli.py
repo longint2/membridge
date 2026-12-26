@@ -11,6 +11,7 @@ from . import __version__
 from .adapters import ADAPTER_CLASSES
 from .doctor import run_doctor
 from .sync import render_synced_markdown, scan_all, sync_memories
+from .watch import watch_and_sync
 from .web.server import serve_ui
 
 try:
@@ -146,10 +147,16 @@ def _cmd_sync(args: argparse.Namespace) -> int:
     apply = not args.dry_run
     redact = not args.no_redact
 
+    memory_ids: set[str] | None = None
+    if args.scope in ("global", "project"):
+        _, items = scan_all(home=home, harnesses=sources)
+        memory_ids = {m.id for m in items if m.scope == args.scope}
+
     results = sync_memories(
         source_harnesses=sources,
         target_harnesses=targets,
         home=home,
+        memory_ids=memory_ids,
         redact=redact,
         apply=apply,
     )
@@ -187,6 +194,22 @@ def _cmd_export(args: argparse.Namespace) -> int:
         print(f"Exported {len(memories)} memories ({redacted} secrets redacted) to {args.output}")
     else:
         print(md)
+    return 0
+
+
+def _cmd_watch(args: argparse.Namespace) -> int:
+    home = Path(args.home) if args.home else None
+    sources = _parse_csv(args.source)
+    targets = _parse_csv(args.to)
+    watch_and_sync(
+        source_harnesses=sources,
+        target_harnesses=targets,
+        home=home,
+        interval=args.interval,
+        redact=not args.no_redact,
+        scope_filter=args.scope,
+        once=args.once,
+    )
     return 0
 
 
@@ -235,6 +258,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Target harness(es), comma-separated or 'all' (e.g. opencode,claude).",
     )
     p_sync.add_argument(
+        "--scope",
+        choices=["all", "global", "project"],
+        default="all",
+        help="Sync only global, project, or all memories (default: all).",
+    )
+    p_sync.add_argument(
         "--dry-run",
         action="store_true",
         help="Preview unified diffs without modifying any files.",
@@ -246,6 +275,20 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_sync.add_argument("--json", action="store_true", help="Output JSON.")
     p_sync.set_defaults(func=_cmd_sync)
+
+    p_watch = sub.add_parser("watch", help="Watch native memory files and auto-sync changes.")
+    p_watch.add_argument("--from", dest="source", default="all", help="Source harness(es) or 'all'.")
+    p_watch.add_argument("--to", required=True, help="Target harness(es) or 'all'.")
+    p_watch.add_argument("--interval", type=float, default=2.0, help="Poll interval in seconds.")
+    p_watch.add_argument(
+        "--scope",
+        choices=["all", "global", "project"],
+        default="all",
+        help="Sync only global, project, or all memories.",
+    )
+    p_watch.add_argument("--no-redact", action="store_true", help="Disable secret redaction.")
+    p_watch.add_argument("--once", action="store_true", help="Run a single sync pass and exit.")
+    p_watch.set_defaults(func=_cmd_watch)
 
     p_export = sub.add_parser("export", help="Export merged memories to Markdown / AGENTS.md.")
     p_export.add_argument("--from", dest="source", default="all", help="Source harness(es).")

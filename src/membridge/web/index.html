@@ -32,6 +32,8 @@
       --claude: #f59e0b;
       --antigravity: #f472b6;
       --opencode: #38bdf8;
+      --cursor: #fb923c;
+      --windsurf: #2dd4bf;
       --gemini: #a78bfa;
     }
     [data-theme="light"] {
@@ -61,6 +63,8 @@
       --claude: #d97706;
       --antigravity: #db2777;
       --opencode: #0284c7;
+      --cursor: #ea580c;
+      --windsurf: #0d9488;
       --gemini: #7c3aed;
     }
     * { box-sizing: border-box; }
@@ -536,6 +540,9 @@
         catSkill: '自定义 Skill',
         catArtifact: '知识产物',
         catOther: '目标 / 自动化',
+        scopeAll: '全部范围',
+        scopeGlobal: '仅全局通用',
+        scopeProject: '仅项目级',
         inspectorTitle: '记忆详情（Memory Inspector）',
         modeRendered: '渲染视图',
         modeRaw: 'Markdown 源码',
@@ -603,6 +610,9 @@
         catSkill: 'Custom Skills',
         catArtifact: 'Artifacts',
         catOther: 'Goals / Automations',
+        scopeAll: 'All Scopes',
+        scopeGlobal: 'Global Only',
+        scopeProject: 'Project Only',
         inspectorTitle: 'Memory Inspector',
         modeRendered: 'Rendered',
         modeRaw: 'Raw MD',
@@ -670,6 +680,9 @@
         catSkill: 'カスタム Skill',
         catArtifact: 'ドキュメント成果物',
         catOther: '目標 / 自動化',
+        scopeAll: 'すべて',
+        scopeGlobal: 'グローバルのみ',
+        scopeProject: 'プロジェクトのみ',
         inspectorTitle: '記憶インスペクター',
         modeRendered: 'プレビュー',
         modeRaw: 'Markdown 原文',
@@ -712,6 +725,8 @@
       claude: 'var(--claude)',
       antigravity: 'var(--antigravity)',
       opencode: 'var(--opencode)',
+      cursor: 'var(--cursor)',
+      windsurf: 'var(--windsurf)',
       gemini: 'var(--gemini)',
     };
 
@@ -744,6 +759,7 @@
       stats: {},
       filterHarness: 'all',
       filterCategory: 'all',
+      filterScope: 'all',
       activeMemoryId: null,
       selectedIds: new Set(),
     };
@@ -1046,9 +1062,15 @@
         ['artifact', t('catArtifact')],
         ['other', t('catOther')],
       ];
-      document.getElementById('categoryBar').innerHTML = cats.map(([key, label]) => `
-        <button class="seg ${state.filterCategory === key ? 'active' : ''}" onclick="setCategory('${key}')">${escapeHtml(label)}</button>
-      `).join('');
+      const scopes = [
+        ['all', t('scopeAll')],
+        ['global', t('scopeGlobal')],
+        ['project', t('scopeProject')],
+      ];
+      document.getElementById('categoryBar').innerHTML =
+        cats.map(([key, label]) => `<button class="seg ${state.filterCategory === key ? 'active' : ''}" onclick="setCategory('${key}')">${escapeHtml(label)}</button>`).join('') +
+        '<span style="width:1px; background:var(--border); margin:0 4px;"></span>' +
+        scopes.map(([key, label]) => `<button class="seg ${state.filterScope === key ? 'active' : ''}" onclick="setScope('${key}')">${escapeHtml(label)}</button>`).join('');
     }
 
     function renderTargets() {
@@ -1075,11 +1097,18 @@
       renderMemories();
     }
 
+    function setScope(sc) {
+      state.filterScope = sc;
+      renderCategories();
+      renderMemories();
+    }
+
     function getFilteredMemories() {
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       return state.memories.filter(m => {
         if (state.filterHarness !== 'all' && m.harness !== state.filterHarness) return false;
         if (state.filterCategory !== 'all' && categoryGroup(m.category) !== state.filterCategory) return false;
+        if (state.filterScope !== 'all' && m.scope !== state.filterScope) return false;
         if (q && !(m.title.toLowerCase().includes(q) || m.content.toLowerCase().includes(q) || (m.project || '').toLowerCase().includes(q))) {
           return false;
         }

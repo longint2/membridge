@@ -18,6 +18,27 @@ from ..sync import scan_all, sync_memories
 INDEX_HTML_PATH = Path(__file__).parent / "index.html"
 
 
+def _shorten_home(value: str, home: Path | None) -> str:
+    """Replace the local home directory prefix with `~` for clean, privacy-safe UI display."""
+    resolved = str((Path(home) if home is not None else Path.home()).resolve())
+    raw_home = str(Path(home) if home is not None else Path.home())
+    out = value
+    for prefix in (resolved, raw_home):
+        if prefix and prefix in out:
+            out = out.replace(prefix, "~")
+    return out
+
+
+def _sanitize_dict(obj: Any, home: Path | None) -> Any:
+    if isinstance(obj, str):
+        return _shorten_home(obj, home)
+    if isinstance(obj, list):
+        return [_sanitize_dict(v, home) for v in obj]
+    if isinstance(obj, dict):
+        return {k: _sanitize_dict(v, home) for k, v in obj.items()}
+    return obj
+
+
 def make_handler(home: Path | None = None) -> type[BaseHTTPRequestHandler]:
     """Create a request handler bound to a specific home directory."""
 
@@ -27,7 +48,8 @@ def make_handler(home: Path | None = None) -> type[BaseHTTPRequestHandler]:
             return
 
         def _send_json(self, payload: Any, status: int = HTTPStatus.OK) -> None:
-            raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            safe_payload = _sanitize_dict(payload, home)
+            raw = json.dumps(safe_payload, ensure_ascii=False).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(raw)))

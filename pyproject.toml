@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "membridge"
-version = "0.1.0"
-description = "Visual native memory manager and cross-harness sync bridge for Codex, Claude Code, OpenCode, and Gemini CLI."
+version = "0.2.0"
+description = "Visual native memory manager and cross-harness sync bridge for Codex, Claude Code, Antigravity, OpenCode, Cursor, Windsurf, and Gemini CLI."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"

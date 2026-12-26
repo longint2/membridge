@@ -1,8 +1,16 @@
 # MemBridge
 
-**Visual native memory manager and cross-harness sync bridge for Codex, Claude Code, Antigravity, OpenCode, and Gemini CLI.**
+**Visual native memory manager and cross-harness sync bridge for Codex, Claude Code, Antigravity, OpenCode, Cursor, Windsurf, and Gemini CLI.**
 
 > Keep using each coding agent's **native** memory system. MemBridge discovers, visualizes, audits, and safely syncs native memories across harnesses — **zero external DB, zero cloud, zero extra LLM token cost.**
+
+## Preview
+
+### Dark Mode (English — Visual Dashboard, Quick Guide & Markdown Inspector)
+![MemBridge Dark Mode Dashboard](docs/screenshots/dashboard-dark.png)
+
+### Light Mode (中文 — Markdown Table Rendering & Redacted Unified Diff Preview)
+![MemBridge Light Mode Dashboard](docs/screenshots/dashboard-light.png)
 
 ## Why MemBridge?
 
@@ -14,6 +22,8 @@ Most developers now mix multiple coding harnesses (**Codex**, **Claude Code**, *
 | **Claude Code** | `~/.claude/CLAUDE.md`, `~/.claude/projects/*/memory/*.md` (YAML frontmatter aware) | `~/.claude/CLAUDE.md` |
 | **Antigravity** | `~/.gemini/config/rules/*.md`, `~/.gemini/antigravity/brain/*/*.md`, custom `SKILL.md` | `~/.gemini/config/rules/membridge-synced.md` |
 | **OpenCode** | `~/.config/opencode/AGENTS.md`, `~/.local/share/opencode/memories(_v2)/*.md` | `~/.config/opencode/AGENTS.md` |
+| **Cursor** | `~/.cursor/rules/*.mdc`, `~/.cursor/rules/*.md`, `~/.cursorrules` | `~/.cursor/rules/membridge-synced.mdc` (`alwaysApply: true`) |
+| **Windsurf** | `~/.codeium/windsurf/memories/*.md`, `~/.windsurf/rules/*.md` | `~/.codeium/windsurf/memories/global_rules.md` |
 | **Gemini CLI** | `~/.gemini/GEMINI.md` | `~/.gemini/GEMINI.md` |
 
 Instead of forcing you onto another heavy MCP memory server that duplicates native memory and burns context tokens, **MemBridge bridges your native memories directly**:
@@ -51,8 +61,11 @@ membridge doctor
 # 5. Preview syncing Codex memories into OpenCode and Claude Code
 membridge sync --from codex --to opencode,claude --dry-run
 
-# 6. Apply sync (auto-backup + secret redaction enabled by default)
-membridge sync --from codex --to opencode,claude
+# 6. Apply sync (auto-backup + secret redaction enabled by default; optional --scope global)
+membridge sync --from codex --to opencode,claude,cursor --scope global
+
+# 7. Live auto-sync watcher (polls every 2s and propagates native memory updates automatically)
+membridge watch --from all --to opencode,codex,cursor --scope global
 ```
 
 ## Development & Tests
