@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemBridge — Visual Cross-Harness Memory Manager</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131822;
+      --panel-2: #19202e;
+      --header-bg: rgba(19, 24, 34, 0.94);
+      --border: #263043;
+      --border-soft: rgba(38, 48, 67, 0.65);
+      --text: #e6edf3;
+      --heading: #f0f6fc;
+      --snippet: #b5c2d6;
+      --muted: #8b9bb4;
+      --accent: #58a6ff;
+      --accent-fg: #0b0e14;
+      --green: #3fb950;
+      --yellow: #d29922;
+      --red: #f85149;
+      --code-bg: rgba(110, 118, 129, 0.25);
+      --code-fg: #a5d6ff;
+      --pre-bg: #0d1117;
+      --guide-step-bg: rgba(11, 14, 20, 0.55);
+      --guide-step-text: #c9d5e6;
+      --cat-bar-bg: rgba(11, 14, 20, 0.35);
+      --toast-bg: #1c2433;
+      --codex: #10b981;
+      --claude: #f59e0b;
+      --antigravity: #f472b6;
+      --opencode: #38bdf8;
+      --cursor: #fb923c;
+      --windsurf: #2dd4bf;
+      --gemini: #a78bfa;
+    }
+    [data-theme="light"] {
+      --bg: #f6f8fa;
+      --panel: #ffffff;
+      --panel-2: #f0f4f8;
+      --header-bg: rgba(255, 255, 255, 0.94);
+      --border: #d0d7de;
+      --border-soft: rgba(208, 215, 222, 0.75);
+      --text: #1f2328;
+      --heading: #0f172a;
+      --snippet: #475569;
+      --muted: #59636e;
+      --accent: #0969da;
+      --accent-fg: #ffffff;
+      --green: #1a7f37;
+      --yellow: #9a6700;
+      --red: #cf222e;
+      --code-bg: rgba(175, 184, 193, 0.28);
+      --code-fg: #0550ae;
+      --pre-bg: #f6f8fa;
+      --guide-step-bg: rgba(255, 255, 255, 0.85);
+      --guide-step-text: #334155;
+      --cat-bar-bg: #f8fafc;
+      --toast-bg: #ffffff;
+      --codex: #059669;
+      --claude: #d97706;
+      --antigravity: #db2777;
+      --opencode: #0284c7;
+      --cursor: #ea580c;
+      --windsurf: #0d9488;
+      --gemini: #7c3aed;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Inter, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--header-bg);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #38bdf8, #f472b6);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #0b0e14;
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 17px; margin: 0; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    button, select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover, select:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    button.primary:hover { filter: brightness(1.08); }
+    button.seg {
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+    }
+    button.seg.active {
+      background: rgba(88, 166, 255, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 18px 24px 60px;
+    }
+    /* Prominent Quick Guide Banner */
+    .guide-banner {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.09), rgba(244, 114, 182, 0.08));
+      border: 1px solid rgba(88, 166, 255, 0.35);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .guide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .guide-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--heading);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .guide-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .guide-step {
+      background: var(--guide-step-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      color: var(--guide-step-text);
+    }
+    .guide-step strong {
+      display: block;
+      color: var(--accent);
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .harness-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .harness-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .harness-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .harness-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+    .harness-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .badge.ok { border-color: rgba(63,185,80,0.4); color: var(--green); }
+    .badge.warn { border-color: rgba(210,153,34,0.4); color: var(--yellow); }
+    .badge.err { border-color: rgba(248,81,73,0.4); color: var(--red); }
+    .harness-meta { font-size: 11.5px; color: var(--muted); margin-top: 6px; word-break: break-all; }
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.25fr 1.15fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .panel-title { font-size: 14px; font-weight: 600; }
+    .search-input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      min-width: 210px;
+    }
+    .cat-bar {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: var(--cat-bar-bg);
+    }
+    .memory-list { max-height: 680px; overflow-y: auto; }
+    .memory-row {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      cursor: pointer;
+    }
+    .memory-row:hover { background: rgba(88, 166, 255, 0.06); }
+    .memory-row.selected-row { background: rgba(88, 166, 255, 0.12); }
+    .memory-main { flex: 1; min-width: 0; }
+    .memory-title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .memory-sub { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .memory-snippet { font-size: 12px; color: var(--snippet); margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .detail-body { padding: 16px; }
+    .inspector-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .mode-switch { display: flex; gap: 6px; align-items: center; }
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 400px;
+    }
+    .md-view {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      max-height: 440px;
+      overflow-y: auto;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .md-view > :first-child { margin-top: 0; }
+    .md-view > :last-child { margin-bottom: 0; }
+    .md-view h1, .md-view h2, .md-view h3, .md-view h4 {
+      margin: 14px 0 8px;
+      font-weight: 650;
+      line-height: 1.35;
+      color: var(--heading);
+    }
+    .md-view h1 { font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .md-view h2 { font-size: 16px; border-bottom: 1px solid var(--border-soft); padding-bottom: 4px; }
+    .md-view h3 { font-size: 14.5px; }
+    .md-view h4 { font-size: 13.5px; color: var(--accent); }
+    .md-view p { margin: 8px 0; }
+    .md-view ul, .md-view ol { margin: 8px 0; padding-left: 22px; }
+    .md-view li { margin: 4px 0; }
+    .md-view code {
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--code-fg);
+    }
+    .md-view pre.md-code {
+      background: var(--pre-bg);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin: 10px 0;
+      max-height: 280px;
+      overflow-x: auto;
+    }
+    .md-view pre.md-code code { background: transparent; padding: 0; color: var(--text); }
+    .md-view blockquote {
+      margin: 10px 0;
+      padding: 4px 12px;
+      border-left: 3px solid var(--accent);
+      color: var(--muted);
+      background: rgba(88, 166, 255, 0.05);
+      border-radius: 0 6px 6px 0;
+    }
+    .md-view hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+    .md-view a { color: var(--accent); text-decoration: none; }
+    .md-view a:hover { text-decoration: underline; }
+    .md-view table.md-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12.5px; }
+    .md-view table.md-table th, .md-view table.md-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .md-view table.md-table th { background: var(--panel-2); font-weight: 600; }
+    .sync-box { padding: 16px; border-top: 1px solid var(--border); background: var(--panel-2); }
+    .sync-scope-hint {
+      font-size: 12px;
+      color: var(--code-fg);
+      background: rgba(88, 166, 255, 0.1);
+      border: 1px solid rgba(88, 166, 255, 0.28);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin: 10px 0;
+    }
+    .target-checks { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0 12px; }
+    .target-checks label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .diff-add { color: var(--green); }
+    .diff-del { color: var(--red); }
+    .diff-hunk { color: var(--accent); }
+    .issue-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 13px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .empty { padding: 28px; text-align: center; color: var(--muted); font-size: 13px; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 24px;
+      background: var(--toast-bg);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.22);
+      display: none;
+      z-index: 50;
+    }
+  
+    .demo-banner {
+      background: linear-gradient(90deg, rgba(99,102,241,0.18), rgba(16,185,129,0.16));
+      border-bottom: 1px solid var(--border);
+      padding: 8px 18px;
+      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .demo-banner code {
+      background: rgba(127,127,127,0.16);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+    .demo-banner a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .demo-banner a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="demo-banner">
+    <div>
+      <strong>Interactive Browser Demo</strong> (preloaded sample memories across 7 harnesses) &mdash;
+      Run on your own local harnesses:
+      <code>uvx --from git+https://github.com/longint2/membridge.git membridge ui</code>
+    </div>
+    <div>
+      <a href="https://github.com/longint2/membridge" target="_blank" rel="noopener">★ Star on GitHub</a>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <div class="logo">M</div>
+      <div>
+        <h1>MemBridge</h1>
+        <span id="brandSubtitle"></span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btnThemeToggle" onclick="toggleTheme()"></button>
+      <select id="langSelect" aria-label="Language" onchange="setLanguage(this.value)">
+        <option value="zh">中文</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+      </select>
+      <button id="btnSelectVisible" onclick="selectAllVisible()"></button>
+      <button id="btnClear" onclick="clearSelection()"></button>
+      <button id="btnRefresh" class="primary" onclick="loadOverview()"></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="guide-banner" id="guideBanner">
+      <div class="guide-header">
+        <div class="guide-title" id="guideTitle"></div>
+        <button class="seg" id="btnToggleGuide" onclick="toggleGuide()"></button>
+      </div>
+      <div class="guide-steps" id="guideSteps"></div>
+    </section>
+
+    <section class="stats-grid" id="statsGrid"></section>
+    <section class="harness-bar" id="harnessBar"></section>
+
+    <section class="workspace">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title" id="listTitle"></div>
+          <input id="searchInput" class="search-input" type="search" oninput="renderMemories()" />
+        </div>
+        <div class="cat-bar" id="categoryBar"></div>
+        <div class="memory-list" id="memoryList"></div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title" id="inspectorTitle"></div>
+            <div class="mode-switch">
+              <button id="btnModeRendered" class="seg active" onclick="setInspectorMode('rendered')"></button>
+              <button id="btnModeRaw" class="seg" onclick="setInspectorMode('raw')"></button>
+              <span class="badge" id="selectedCountBadge"></span>
+            </div>
+          </div>
+          <div class="detail-body" id="inspectorBody"></div>
+
+          <div class="sync-box">
+            <div style="font-size:13px; font-weight:600;" id="syncBoxTitle"></div>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;" id="syncBoxDesc"></div>
+            <div class="sync-scope-hint" id="syncScopeHint"></div>
+            <div class="target-checks" id="targetChecks"></div>
+            <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); margin-bottom:12px;">
+              <input type="checkbox" id="redactToggle" checked />
+              <span id="redactLabel"></span>
+            </label>
+            <div style="display:flex; gap:10px;">
+              <button id="btnPreviewDiff" onclick="runSync(false)"></button>
+              <button id="btnApplySync" class="primary" onclick="runSync(true)"></button>
+            </div>
+            <div id="syncPreviewArea" style="margin-top:14px;"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title" id="doctorTitle"></div>
+            <span class="badge" id="doctorBadge"></span>
+          </div>
+          <div id="doctorList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+    <script>
+    (function() {
+      const DEMO_OVERVIEW = {"version": "0.2.0", "harnesses": [{"name": "codex", "display_name": "Codex", "detected": true, "root_path": "~/.codex", "memory_count": 2, "total_tokens": 113, "target_path": "~/.codex/AGENTS.md", "notes": []}, {"name": "claude", "display_name": "Claude Code", "detected": true, "root_path": "~/.claude", "memory_count": 3, "total_tokens": 128, "target_path": "~/.claude/CLAUDE.md", "notes": []}, {"name": "antigravity", "display_name": "Antigravity", "detected": true, "root_path": "~/.gemini/antigravity", "memory_count": 1, "total_tokens": 39, "target_path": "~/.gemini/config/rules/membridge-synced.md", "notes": []}, {"name": "opencode", "display_name": "OpenCode", "detected": true, "root_path": "~/.config/opencode", "memory_count": 1, "total_tokens": 27, "target_path": "~/.config/opencode/AGENTS.md", "notes": []}, {"name": "cursor", "display_name": "Cursor", "detected": true, "root_path": "~/.cursor", "memory_count": 1, "total_tokens": 23, "target_path": "~/.cursor/rules/membridge-synced.mdc", "notes": []}, {"name": "windsurf", "display_name": "Windsurf", "detected": true, "root_path": "~/.codeium/windsurf", "memory_count": 1, "total_tokens": 19, "target_path": "~/.codeium/windsurf/memories/global_rules.md", "notes": []}, {"name": "gemini", "display_name": "Gemini CLI", "detected": true, "root_path": "~/.gemini", "memory_count": 1, "total_tokens": 23, "target_path": "~/.gemini/GEMINI.md", "notes": []}], "memories": [{"id": "gemini:global:GEMINI.md", "harness": "gemini", "title": "Gemini CLI Preferences", "content": "# Gemini CLI Preferences\n\n- Answer concisely in the user's language and link modified files.", "source_path": "~/.gemini/GEMINI.md", "scope": "global", "project": "", "category": "instructions", "description": "", "updated_at": 1798284976.221241, "read_only": false, "metadata": {}, "token_estimate": 23, "fingerprint": "3063b4d4dec66281"}, {"id": "windsurf:memories:global_rules.md", "harness": "windsurf", "title": "Windsurf Global Memory", "content": "# Windsurf Global Memory\n\n- Document breaking CLI flag changes in CHANGELOG.md.", "source_path": "~/.codeium/windsurf/memories/global_rules.md", "scope": "global", "project": "", "category": "rule", "description": "", "updated_at": 1798284976.2211523, "read_only": false, "metadata": {}, "token_estimate": 19, "fingerprint": "8e11d2184b4c1a91"}, {"id": "cursor:rule:code-style.mdc", "harness": "cursor", "title": "Core code style rules", "content": "- Prefer explicit error messages over silent fallbacks.\n- Keep functions short and cohesive.", "source_path": "~/.cursor/rules/code-style.mdc", "scope": "global", "project": "", "category": "rule", "description": "Core code style rules", "updated_at": 1798284976.2208648, "read_only": false, "metadata": {"description": "Core code style rules", "alwaysapply": "true"}, "token_estimate": 23, "fingerprint": "704448f429b29eb4"}, {"id": "opencode:global:AGENTS.md", "harness": "opencode", "title": "OpenCode Workspace Defaults", "content": "# OpenCode Workspace Defaults\n\n- Prefer TypeScript strict mode and zero-dependency utilities where practical.", "source_path": "~/.config/opencode/AGENTS.md", "scope": "global", "project": "", "category": "instructions", "description": "", "updated_at": 1798284976.220647, "read_only": false, "metadata": {}, "token_estimate": 27, "fingerprint": "f38a0f6eefb9de81"}, {"id": "antigravity:rule:git-workflow.md", "harness": "antigravity", "title": "Git & PR Workflow Rules", "content": "# Git & PR Workflow Rules\n\n- Use Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`).\n- Always verify diffs with `git diff --check` before pushing.", "source_path": "~/.gemini/config/rules/git-workflow.md", "scope": "global", "project": "", "category": "rule", "description": "", "updated_at": 1798284976.220449, "read_only": false, "metadata": {}, "token_estimate": 39, "fingerprint": "8ff73f6be9f1b300"}, {"id": "claude:-Users-dev-acme-api:project_staging_note.md", "harness": "claude", "title": "Staging API debug note", "content": "Staging smoke test uses bearer token `Authorization: Bearer demo_staging_token_9876543210` against `staging.acme.internal`.\nMemBridge automatically detects and redacts this before syncing across harnesses.", "source_path": "~/.claude/projects/-Users-dev-acme-api/memory/project_staging_note.md", "scope": "project", "project": "acme/api", "category": "project", "description": "Temporary staging token reminder (demo secret redaction)", "updated_at": 1798284976.220175, "read_only": false, "metadata": {"name": "Staging API debug note", "description": "Temporary staging token reminder (demo secret redaction)", "type": "project"}, "token_estimate": 48, "fingerprint": "375e6f8fb97d2f94"}, {"id": "claude:-Users-dev-acme-api:feedback_testing.md", "harness": "claude", "title": "Fast deterministic unit tests", "content": "## Testing Guidelines\n\n- Mock external HTTP calls or use local `ThreadingHTTPServer` bound to `127.0.0.1:0`.\n- Keep unit test runtime under **2 seconds** so agents run them after every edit.", "source_path": "~/.claude/projects/-Users-dev-acme-api/memory/feedback_testing.md", "scope": "project", "project": "acme/api", "category": "feedback", "description": "Mock external HTTP calls and keep test runs under 2s", "updated_at": 1798284976.2200747, "read_only": false, "metadata": {"name": "Fast deterministic unit tests", "description": "Mock external HTTP calls and keep test runs under 2s", "type": "feedback"}, "token_estimate": 47, "fingerprint": "607ca0dd8ecf1dc0"}, {"id": "claude:global:CLAUDE.md", "harness": "claude", "title": "Claude Code Rules", "content": "# Claude Code Rules\n\n- Always read the failing test output before proposing a fix.\n- Keep diffs minimal and avoid unrelated refactors.", "source_path": "~/.claude/CLAUDE.md", "scope": "global", "project": "", "category": "instructions", "description": "", "updated_at": 1798284976.2199702, "read_only": false, "metadata": {}, "token_estimate": 33, "fingerprint": "99695e3e855c90a5"}, {"id": "codex:memories_v2/memory_summary.md", "harness": "codex", "title": "Deployment & Release Checklist", "content": "# Deployment & Release Checklist\n\n| Step | Command | Notes |\n| :--- | :--- | :--- |\n| Lint | `ruff check .` | Must pass with 0 warnings |\n| Test | `pytest -q` | Under 2s local suite |\n| Build | `python -m build` | Verify sdist + wheel |", "source_path": "~/.codex/memories_v2/memory_summary.md", "scope": "global", "project": "", "category": "summary", "description": "", "updated_at": 1798284976.2195935, "read_only": false, "metadata": {}, "token_estimate": 59, "fingerprint": "f6c11b2aa7f1a9df"}, {"id": "codex:global:AGENTS.md", "harness": "codex", "title": "Global Engineering Preferences", "content": "# Global Engineering Preferences\n\n- Prefer small, focused PRs with deterministic unit tests.\n- Never force-push `main`; always rebase feature branches cleanly.\n- Use `uv` for Python tooling and `ruff` for formatting.", "source_path": "~/.codex/AGENTS.md", "scope": "global", "project": "", "category": "instructions", "description": "", "updated_at": 1798284976.219478, "read_only": false, "metadata": {}, "token_estimate": 54, "fingerprint": "093aa92b05c32105"}], "issues": [{"severity": "error", "code": "secret_detected", "message": "Potential secret (bearer_token: Auth...3210) detected in [claude] ~/.claude/projects/-Users-dev-acme-api/memory/project_staging_note.md. MemBridge will redact it automatically during sync.", "memory_ids": ["claude:-Users-dev-acme-api:project_staging_note.md"], "harnesses": ["claude"]}], "stats": {"total_memories": 10, "total_tokens": 372, "detected_harnesses": 7, "issue_count": 1}};
+      const SECRET_RE = /(Authorization\s*:\s*Bearer\s+[A-Za-z0-9._~+/=-]{16,}|sk-[A-Za-z0-9_\-]{20,}|AKIA[0-9A-Z]{16})/gi;
+
+      function redactText(text) {
+        let count = 0;
+        const out = text.replace(SECRET_RE, () => { count += 1; return '[REDACTED:bearer_token]'; });
+        return { text: out, count };
+      }
+
+      const origFetch = window.fetch.bind(window);
+      window.fetch = async function(url, options) {
+        if (url === '/api/overview') {
+          return new Response(JSON.stringify(DEMO_OVERVIEW), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        }
+        if (url === '/api/sync/preview' || url === '/api/sync/apply') {
+          const body = JSON.parse((options && options.body) || '{}');
+          const targets = body.targets || [];
+          const ids = body.memory_ids ? new Set(body.memory_ids) : null;
+          const redact = body.redact !== false;
+          const apply = url === '/api/sync/apply';
+          const chosen = DEMO_OVERVIEW.memories.filter(m => !ids || ids.has(m.id));
+          const results = targets.map(target => {
+            const h = DEMO_OVERVIEW.harnesses.find(x => x.name === target) || { name: target, target_path: '~/' + target };
+            const items = chosen.filter(m => m.harness !== target);
+            let redactedCount = 0;
+            const blockLines = ['<!-- membridge:start -->', '# Synced Native Memories (Managed by MemBridge)', ''];
+            items.forEach(m => {
+              let content = m.content || '';
+              if (redact) {
+                const r = redactText(content);
+                content = r.text;
+                redactedCount += r.count;
+              }
+              blockLines.push(`## [${m.harness}] ${m.title}`);
+              content.split('\n').forEach(line => blockLines.push(line));
+              blockLines.push('');
+            });
+            blockLines.push('<!-- membridge:end -->');
+            const diffLines = [
+              `--- a/${h.target_path}`,
+              `+++ b/${h.target_path}`,
+              `@@ -1,0 +1,${blockLines.length} @@`,
+              ...blockLines.map(l => '+' + l)
+            ];
+            return {
+              target_harness: target,
+              target_path: h.target_path,
+              changed: items.length > 0,
+              applied: apply && items.length > 0,
+              item_count: items.length,
+              redacted_count: redactedCount,
+              diff: items.length ? diffLines.join('\n') : '(no changes — all selected items already belong to this harness)'
+            };
+          });
+          return new Response(JSON.stringify({ results }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        }
+        return origFetch(url, options);
+      };
+    })();
+  </script>
+  <script>
+    const I18N = {
+      zh: {
+        pageTitle: 'MemBridge — 跨 Harness 原生记忆可视化管理',
+        subtitle: '跨 Harness 原生记忆可视化管理与双向同步桥',
+        themeToLight: '☀️ 明亮模式',
+        themeToDark: '🌙 暗黑模式',
+        guideTitle: '快速使用指南 · 3 步打通 Codex / Claude Code / Antigravity / OpenCode 记忆',
+        guideHide: '收起说明',
+        guideShow: '展开说明',
+        guideSteps: [
+          ['① 筛选与阅读记忆', '点击下方任意 Harness 卡片或分类标签（记忆 / 规则 / Skill / 产物）筛选内容；点击左侧条目，右侧自动以 Markdown 渲染展示并标注 Token 消耗。'],
+          ['② 勾选并跨工具共享', '勾选左侧想共享的条目（如把 Claude / Antigravity 的规则同步给 Codex / OpenCode），右侧勾选目标工具 → 先点「预览 Diff」核对变更 → 再点「执行同步」。'],
+          ['③ 安全护栏与体检', '同步仅写入受控区块（<!-- membridge:start -->），绝不覆盖原文件，自动备份至 ~/.membridge/backups/，且默认自动脱敏明文 API Key / Token。'],
+        ],
+        selectVisible: '全选当前列表',
+        clear: '清空选择',
+        refresh: '重新扫描',
+        statHarnesses: '已检测到 Harness',
+        statMemories: '原生记忆 / 规则 / Skill 总数',
+        statTokens: '预估上下文 Tokens',
+        statIssues: '健康体检告警',
+        allHarnesses: '全部 Harness',
+        allHarnessesHint: '点击任意卡片按 Harness 筛选内容',
+        itemsSuffix: '条',
+        notFound: '未检测到',
+        nativeMemories: '原生记忆与知识列表',
+        searchPlaceholder: '搜索标题、内容、项目名...',
+        catAll: '全部',
+        catMemory: '记忆 / 反馈',
+        catRule: '规则 / 指令',
+        catSkill: '自定义 Skill',
+        catArtifact: '知识产物',
+        catOther: '目标 / 自动化',
+        scopeAll: '全部范围',
+        scopeGlobal: '仅全局通用',
+        scopeProject: '仅项目级',
+        inspectorTitle: '记忆详情（Memory Inspector）',
+        modeRendered: '渲染视图',
+        modeRaw: 'Markdown 源码',
+        selectedForSync: (n) => `已选 ${n} 条待同步`,
+        inspectorEmpty: '点击左侧任意一条记忆，即可在此查看渲染后的 Markdown 内容、来源路径与 Token 估算。',
+        sourceLabel: '来源路径：',
+        tokensUnit: 'tokens',
+        syncBoxTitle: '跨 Harness 同步桥（Sync Bridge）',
+        syncBoxDesc: '勾选要写入的目标 Harness。同步前自动备份原文件，且仅更新 <code>&lt;!-- membridge:start --&gt;</code> 受控区块。',
+        syncScopeAll: (n) => `当前未单独勾选条目：点击同步将默认同步当前筛选视图内的全部 ${n} 条（自动跳过目标自身原有条目）。`,
+        syncScopeSelected: (n) => `已精准勾选 ${n} 条记忆：点击同步将只把这 ${n} 条写入下方选中的目标 Harness。`,
+        redactLabel: '同步前自动脱敏潜在 API Key / Token / 密码（强烈建议开启）',
+        previewDiff: '预览 Diff',
+        applySync: '执行同步',
+        doctorTitle: '记忆健康体检（敏感信息 / 重复 / Token 膨胀）',
+        findingsCount: (n) => `${n} 条发现`,
+        doctorClean: '全部正常 — 未检测到明文密钥、重复记忆或超长膨胀项。',
+        emptyList: '当前筛选条件下没有匹配的记忆。',
+        noChanges: '（已是最新，无变更）',
+        statusApplied: '已应用',
+        statusPreview: '预览',
+        statusUnchanged: '无变更',
+        redactedTag: (n) => `已脱敏 ${n} 处`,
+        toastPickTarget: '请至少选择一个目标 Harness。',
+        toastApplied: '同步完成，原文件已自动备份！',
+        toastPreview: 'Diff 预览已生成。',
+        toastError: (msg) => `操作失败：${msg}`,
+        sev: { error: '错误', warning: '警告', info: '提示' },
+        issueCode: {
+          secret_detected: '检测到潜在敏感凭证',
+          duplicate: '跨工具重复记忆',
+          token_bloat: '单条内容 Token 偏大',
+          empty_memory: '内容过短（疑似空壳）',
+        },
+      },
+      en: {
+        pageTitle: 'MemBridge — Visual Cross-Harness Memory Manager',
+        subtitle: 'Visual Native Memory Manager & Cross-Harness Sync',
+        themeToLight: '☀️ Light',
+        themeToDark: '🌙 Dark',
+        guideTitle: 'Quick Guide · Share Native Memory Across Codex, Claude Code, Antigravity & OpenCode in 3 Steps',
+        guideHide: 'Hide Guide',
+        guideShow: 'Show Guide',
+        guideSteps: [
+          ['1. Filter & Inspect', 'Click any Harness card or category pill (Memory / Rules / Skills / Artifacts) to filter. Select an item on the left to view rendered Markdown & token footprint.'],
+          ['2. Select & Bridge', 'Check the items you want to share (or leave unchecked to sync the current filtered view), pick target harnesses on the right, click Preview Diff, then Apply Sync.'],
+          ['3. Safe by Default', 'Writes only inside <!-- membridge:start --> blocks without touching native notes, creates backups in ~/.membridge/backups/, and auto-redacts API keys/tokens.'],
+        ],
+        selectVisible: 'Select Visible',
+        clear: 'Clear',
+        refresh: 'Refresh Scan',
+        statHarnesses: 'Detected Harnesses',
+        statMemories: 'Total Memories / Rules / Skills',
+        statTokens: 'Estimated Context Tokens',
+        statIssues: 'Doctor Findings',
+        allHarnesses: 'All Harnesses',
+        allHarnessesHint: 'Click any harness card to filter items',
+        itemsSuffix: 'items',
+        notFound: 'not found',
+        nativeMemories: 'Native Memories & Knowledge',
+        searchPlaceholder: 'Search title, content, project...',
+        catAll: 'All',
+        catMemory: 'Memories / Feedback',
+        catRule: 'Rules / Instructions',
+        catSkill: 'Custom Skills',
+        catArtifact: 'Artifacts',
+        catOther: 'Goals / Automations',
+        scopeAll: 'All Scopes',
+        scopeGlobal: 'Global Only',
+        scopeProject: 'Project Only',
+        inspectorTitle: 'Memory Inspector',
+        modeRendered: 'Rendered',
+        modeRaw: 'Raw MD',
+        selectedForSync: (n) => `${n} selected for sync`,
+        inspectorEmpty: 'Click any memory on the left to inspect its rendered Markdown, token estimate, and source path.',
+        sourceLabel: 'Source: ',
+        tokensUnit: 'tokens',
+        syncBoxTitle: 'Cross-Harness Sync Bridge',
+        syncBoxDesc: 'Choose target harnesses. Native files are backed up automatically and updated only inside <code>&lt;!-- membridge:start --&gt;</code> blocks.',
+        syncScopeAll: (n) => `No specific items checked: syncing will include all ${n} items in the current view (excluding each target's own native items).`,
+        syncScopeSelected: (n) => `${n} item(s) explicitly selected: syncing will write only these ${n} items to the selected target harnesses.`,
+        redactLabel: 'Auto-redact potential API keys & tokens before syncing (recommended)',
+        previewDiff: 'Preview Diff',
+        applySync: 'Apply Sync',
+        doctorTitle: 'Memory Doctor (Secrets, Duplicates & Bloat)',
+        findingsCount: (n) => `${n} findings`,
+        doctorClean: 'All clear — no leaked secrets, duplicates, or oversized memories found.',
+        emptyList: 'No memories match the current filter.',
+        noChanges: '(already up to date)',
+        statusApplied: 'APPLIED',
+        statusPreview: 'PREVIEW',
+        statusUnchanged: 'UNCHANGED',
+        redactedTag: (n) => `${n} redacted`,
+        toastPickTarget: 'Select at least one target harness.',
+        toastApplied: 'Sync applied with automatic backups!',
+        toastPreview: 'Diff preview ready.',
+        toastError: (msg) => `Error: ${msg}`,
+        sev: { error: 'ERROR', warning: 'WARNING', info: 'INFO' },
+        issueCode: {
+          secret_detected: 'Secret Detected',
+          duplicate: 'Duplicate Memory',
+          token_bloat: 'Token Bloat',
+          empty_memory: 'Short / Stub Memory',
+        },
+      },
+      ja: {
+        pageTitle: 'MemBridge — マルチハーネス ネイティブ記憶マネージャー',
+        subtitle: 'ネイティブ記憶の可視化＆クロスハーネス同期ブリッジ',
+        themeToLight: '☀️ ライト',
+        themeToDark: '🌙 ダーク',
+        guideTitle: 'クイックガイド · 3ステップで Codex / Claude Code / Antigravity / OpenCode の記憶を共有',
+        guideHide: 'ガイドを隠す',
+        guideShow: 'ガイドを表示',
+        guideSteps: [
+          ['① 絞り込み＆閲覧', '下のハーネスカードやカテゴリで絞り込み、左の項目をクリックすると Markdown プレビューとトークン数が表示されます。'],
+          ['② 選択してクロス同期', '共有したい記憶にチェックを入れ、右側で同期先ハーネスを選択 → 「差分プレビュー」で確認後「同期を実行」を押します。'],
+          ['③ 安全設計＆ヘルスチェック', '管理ブロック内のみを更新し元ファイルは自動バックアップ。API キーやトークンも同期前に自動マスクされます。'],
+        ],
+        selectVisible: '表示中を全選択',
+        clear: '選択解除',
+        refresh: '再スキャン',
+        statHarnesses: '検出されたハーネス',
+        statMemories: 'ネイティブ記憶 / ルール / Skill',
+        statTokens: '推定トークン数',
+        statIssues: 'ヘルスチェック警告',
+        allHarnesses: 'すべてのハーネス',
+        allHarnessesHint: 'カードをクリックしてハーネス別に絞り込み',
+        itemsSuffix: '件',
+        notFound: '未検出',
+        nativeMemories: 'ネイティブ記憶一覧',
+        searchPlaceholder: 'タイトル・本文・プロジェクトを検索...',
+        catAll: 'すべて',
+        catMemory: '記憶 / フィードバック',
+        catRule: 'ルール / 指示',
+        catSkill: 'カスタム Skill',
+        catArtifact: 'ドキュメント成果物',
+        catOther: '目標 / 自動化',
+        scopeAll: 'すべて',
+        scopeGlobal: 'グローバルのみ',
+        scopeProject: 'プロジェクトのみ',
+        inspectorTitle: '記憶インスペクター',
+        modeRendered: 'プレビュー',
+        modeRaw: 'Markdown 原文',
+        selectedForSync: (n) => `${n} 件を同期対象に選択`,
+        inspectorEmpty: '左の記憶をクリックすると、Markdown プレビューとパス・トークン数が表示されます。',
+        sourceLabel: 'ソース：',
+        tokensUnit: 'tokens',
+        syncBoxTitle: 'クロスハーネス同期ブリッジ',
+        syncBoxDesc: '同期先を選択してください。既存ファイルは自動バックアップされ、<code>&lt;!-- membridge:start --&gt;</code> ブロック内のみ更新されます。',
+        syncScopeAll: (n) => `個別選択なし：現在の表示中 ${n} 件を同期対象にします（同期先自身の元記憶は除外）。`,
+        syncScopeSelected: (n) => `${n} 件を選択中：選択した ${n} 件のみを同期先へ書き込みます。`,
+        redactLabel: '同期前に API キーやトークンを自動マスクする（推奨）',
+        previewDiff: '差分プレビュー',
+        applySync: '同期を実行',
+        doctorTitle: '記憶ヘルスチェック（シークレット / 重複 / トークン肥大）',
+        findingsCount: (n) => `${n} 件の検出`,
+        doctorClean: '問題なし — シークレット漏洩・重複・肥大化は見つかりませんでした。',
+        emptyList: '条件に一致する記憶がありません。',
+        noChanges: '（最新のため変更なし）',
+        statusApplied: '適用済',
+        statusPreview: 'プレビュー',
+        statusUnchanged: '変更なし',
+        redactedTag: (n) => `${n} 件マスク済`,
+        toastPickTarget: '同期先ハーネスを1つ以上選択してください。',
+        toastApplied: 'バックアップを作成して同期を適用しました！',
+        toastPreview: '差分プレビューを生成しました。',
+        toastError: (msg) => `エラー：${msg}`,
+        sev: { error: 'エラー', warning: '警告', info: '情報' },
+        issueCode: {
+          secret_detected: 'シークレット検出',
+          duplicate: '重複した記憶',
+          token_bloat: 'トークン肥大',
+          empty_memory: '内容が極端に短い記憶',
+        },
+      },
+    };
+
+    const HARNESS_COLORS = {
+      codex: 'var(--codex)',
+      claude: 'var(--claude)',
+      antigravity: 'var(--antigravity)',
+      opencode: 'var(--opencode)',
+      cursor: 'var(--cursor)',
+      windsurf: 'var(--windsurf)',
+      gemini: 'var(--gemini)',
+    };
+
+    function detectInitialLang() {
+      const saved = localStorage.getItem('membridge_lang');
+      if (saved && I18N[saved]) return saved;
+      const nav = (navigator.language || 'en').toLowerCase();
+      if (nav.startsWith('zh')) return 'zh';
+      if (nav.startsWith('ja')) return 'ja';
+      return 'en';
+    }
+
+    function detectInitialTheme() {
+      const saved = localStorage.getItem('membridge_theme');
+      if (saved === 'light' || saved === 'dark') return saved;
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+        return 'light';
+      }
+      return 'dark';
+    }
+
+    let state = {
+      lang: detectInitialLang(),
+      theme: detectInitialTheme(),
+      inspectorMode: localStorage.getItem('membridge_inspector_mode') || 'rendered',
+      guideOpen: localStorage.getItem('membridge_guide_open') !== 'false',
+      harnesses: [],
+      memories: [],
+      issues: [],
+      stats: {},
+      filterHarness: 'all',
+      filterCategory: 'all',
+      filterScope: 'all',
+      activeMemoryId: null,
+      selectedIds: new Set(),
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key];
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function categoryGroup(cat) {
+      const c = (cat || '').toLowerCase();
+      if (['memory', 'feedback', 'project', 'user', 'reference', 'summary', 'general'].includes(c)) return 'memory';
+      if (['rule', 'instructions'].includes(c)) return 'rule';
+      if (c === 'skill') return 'skill';
+      if (c === 'artifact') return 'artifact';
+      return 'other';
+    }
+
+    function formatInlineMarkdown(escapedText) {
+      const codeSpans = [];
+      let s = escapedText.replace(/`([^`]+)`/g, (_, code) => {
+        const idx = codeSpans.length;
+        codeSpans.push(`<code>${code}</code>`);
+        return `@@INLINECODE_${idx}@@`;
+      });
+      s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+      s = s.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+      s = s.replace(/@@INLINECODE_(\d+)@@/g, (_, idx) => codeSpans[Number(idx)]);
+      return s;
+    }
+
+    function renderMarkdown(md) {
+      const normalized = String(md || '').replace(/\r\n?/g, '\n');
+      const codeBlocks = [];
+      const withPlaceholders = normalized.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push(`<pre class="md-code"><code>${escapeHtml(code.replace(/\n$/, ''))}</code></pre>`);
+        return `\n@@CODEBLOCK_${idx}@@\n`;
+      });
+
+      const lines = withPlaceholders.split('\n');
+      const html = [];
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i];
+        const trimmed = line.trim();
+        if (!trimmed) { i++; continue; }
+
+        const cbMatch = trimmed.match(/^@@CODEBLOCK_(\d+)@@$/);
+        if (cbMatch) { html.push(codeBlocks[Number(cbMatch[1])]); i++; continue; }
+
+        if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) { html.push('<hr />'); i++; continue; }
+
+        const headingMatch = line.match(/^(#{1,6})\s+(.*)$/);
+        if (headingMatch) {
+          const level = Math.min(4, headingMatch[1].length);
+          html.push(`<h${level}>${formatInlineMarkdown(escapeHtml(headingMatch[2].trim()))}</h${level}>`);
+          i++;
+          continue;
+        }
+
+        if (
+          trimmed.includes('|') &&
+          i + 1 < lines.length &&
+          /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(lines[i + 1])
+        ) {
+          const parseRow = (row) =>
+            row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => formatInlineMarkdown(escapeHtml(c.trim())));
+          const headers = parseRow(line);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].trim().includes('|')) {
+            rows.push(parseRow(lines[i]));
+            i++;
+          }
+          html.push(
+            '<table class="md-table"><thead><tr>' +
+            headers.map(h => `<th>${h}</th>`).join('') +
+            '</tr></thead><tbody>' +
+            rows.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('') +
+            '</tbody></table>'
+          );
+          continue;
+        }
+
+        if (trimmed.startsWith('>')) {
+          const qLines = [];
+          while (i < lines.length && lines[i].trim().startsWith('>')) {
+            qLines.push(formatInlineMarkdown(escapeHtml(lines[i].trim().replace(/^>\s?/, ''))));
+            i++;
+          }
+          html.push(`<blockquote>${qLines.join('<br />')}</blockquote>`);
+          continue;
+        }
+
+        if (/^\s*[-*+]\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+            items.push(`<li>${formatInlineMarkdown(escapeHtml(lines[i].replace(/^\s*[-*+]\s+/, '')))}</li>`);
+            i++;
+          }
+          html.push(`<ul>${items.join('')}</ul>`);
+          continue;
+        }
+
+        if (/^\s*\d+\.\s+/.test(line)) {
+          const items = [];
+          while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+            items.push(`<li>${formatInlineMarkdown(escapeHtml(lines[i].replace(/^\s*\d+\.\s+/, '')))}</li>`);
+            i++;
+          }
+          html.push(`<ol>${items.join('')}</ol>`);
+          continue;
+        }
+
+        const pLines = [];
+        while (
+          i < lines.length &&
+          lines[i].trim() &&
+          !/^@@CODEBLOCK_\d+@@$/.test(lines[i].trim()) &&
+          !/^(#{1,6})\s+/.test(lines[i]) &&
+          !/^\s*[-*+]\s+/.test(lines[i]) &&
+          !/^\s*\d+\.\s+/.test(lines[i]) &&
+          !lines[i].trim().startsWith('>') &&
+          !/^(-{3,}|\*{3,}|_{3,})$/.test(lines[i].trim())
+        ) {
+          pLines.push(formatInlineMarkdown(escapeHtml(lines[i])));
+          i++;
+        }
+        html.push(`<p>${pLines.join('<br />')}</p>`);
+      }
+      return html.join('\n');
+    }
+
+    function toggleGuide() {
+      state.guideOpen = !state.guideOpen;
+      localStorage.setItem('membridge_guide_open', String(state.guideOpen));
+      renderGuide();
+    }
+
+    function renderGuide() {
+      document.getElementById('guideTitle').textContent = t('guideTitle');
+      document.getElementById('btnToggleGuide').textContent = state.guideOpen ? t('guideHide') : t('guideShow');
+      const stepsEl = document.getElementById('guideSteps');
+      stepsEl.style.display = state.guideOpen ? 'grid' : 'none';
+      stepsEl.innerHTML = t('guideSteps').map(([title, desc]) => `
+        <div class="guide-step">
+          <strong>${escapeHtml(title)}</strong>
+          <div>${escapeHtml(desc)}</div>
+        </div>
+      `).join('');
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      state.lang = lang;
+      localStorage.setItem('membridge_lang', lang);
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang;
+      applyStaticTranslations();
+      renderAll();
+    }
+
+    function setInspectorMode(mode) {
+      state.inspectorMode = mode;
+      localStorage.setItem('membridge_inspector_mode', mode);
+      document.getElementById('btnModeRendered').classList.toggle('active', mode === 'rendered');
+      document.getElementById('btnModeRaw').classList.toggle('active', mode === 'raw');
+      renderInspector();
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      const btn = document.getElementById('btnThemeToggle');
+      if (btn) {
+        btn.textContent = state.theme === 'dark' ? t('themeToLight') : t('themeToDark');
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('membridge_theme', state.theme);
+      applyTheme();
+    }
+
+    function applyStaticTranslations() {
+      applyTheme();
+      document.title = t('pageTitle');
+      document.getElementById('langSelect').value = state.lang;
+      document.getElementById('brandSubtitle').textContent = t('subtitle');
+      document.getElementById('btnSelectVisible').textContent = t('selectVisible');
+      document.getElementById('btnClear').textContent = t('clear');
+      document.getElementById('btnRefresh').textContent = t('refresh');
+      document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+      document.getElementById('inspectorTitle').textContent = t('inspectorTitle');
+      document.getElementById('btnModeRendered').textContent = t('modeRendered');
+      document.getElementById('btnModeRaw').textContent = t('modeRaw');
+      document.getElementById('btnModeRendered').classList.toggle('active', state.inspectorMode === 'rendered');
+      document.getElementById('btnModeRaw').classList.toggle('active', state.inspectorMode === 'raw');
+      document.getElementById('syncBoxTitle').textContent = t('syncBoxTitle');
+      document.getElementById('syncBoxDesc').innerHTML = t('syncBoxDesc');
+      document.getElementById('redactLabel').textContent = t('redactLabel');
+      document.getElementById('btnPreviewDiff').textContent = t('previewDiff');
+      document.getElementById('btnApplySync').textContent = t('applySync');
+      document.getElementById('doctorTitle').textContent = t('doctorTitle');
+      renderGuide();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
+
+    async function loadOverview() {
+      const res = await fetch('/api/overview');
+      const data = await res.json();
+      state.harnesses = data.harnesses || [];
+      state.memories = data.memories || [];
+      state.issues = data.issues || [];
+      state.stats = data.stats || {};
+      if (!state.activeMemoryId && state.memories.length > 0) {
+        state.activeMemoryId = state.memories[0].id;
+      }
+      renderAll();
+    }
+
+    function renderAll() {
+      renderGuide();
+      renderStats();
+      renderHarnesses();
+      renderCategories();
+      renderTargets();
+      renderMemories();
+      renderInspector();
+      renderDoctor();
+    }
+
+    function renderStats() {
+      const s = state.stats;
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">${escapeHtml(t('statHarnesses'))}</div>
+          <div class="stat-val">${s.detected_harnesses || 0} / ${state.harnesses.length}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">${escapeHtml(t('statMemories'))}</div>
+          <div class="stat-val">${s.total_memories || 0}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">${escapeHtml(t('statTokens'))}</div>
+          <div class="stat-val">${(s.total_tokens || 0).toLocaleString()}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">${escapeHtml(t('statIssues'))}</div>
+          <div class="stat-val" style="color:${(s.issue_count || 0) > 0 ? 'var(--yellow)' : 'var(--green)'}">${s.issue_count || 0}</div>
+        </div>
+      `;
+    }
+
+    function renderHarnesses() {
+      const bar = document.getElementById('harnessBar');
+      const allCard = `
+        <div class="harness-card ${state.filterHarness === 'all' ? 'active' : ''}" onclick="setFilter('all')">
+          <div class="harness-top">
+            <strong>${escapeHtml(t('allHarnesses'))}</strong>
+            <span class="badge ok">${state.memories.length} ${escapeHtml(t('itemsSuffix'))}</span>
+          </div>
+          <div class="harness-meta">${escapeHtml(t('allHarnessesHint'))}</div>
+        </div>
+      `;
+      const cards = state.harnesses.map(h => `
+        <div class="harness-card ${state.filterHarness === h.name ? 'active' : ''}" onclick="setFilter('${h.name}')">
+          <div class="harness-top">
+            <strong><span class="dot" style="background:${HARNESS_COLORS[h.name] || 'var(--accent)'}"></span>${escapeHtml(h.display_name)}</strong>
+            <span class="badge ${h.detected ? 'ok' : ''}">${h.detected ? `${h.memory_count} ${escapeHtml(t('itemsSuffix'))}` : escapeHtml(t('notFound'))}</span>
+          </div>
+          <div class="harness-meta">~${h.total_tokens.toLocaleString()} tok &middot; ${escapeHtml(h.target_path)}</div>
+        </div>
+      `).join('');
+      bar.innerHTML = allCard + cards;
+    }
+
+    function renderCategories() {
+      const cats = [
+        ['all', t('catAll')],
+        ['memory', t('catMemory')],
+        ['rule', t('catRule')],
+        ['skill', t('catSkill')],
+        ['artifact', t('catArtifact')],
+        ['other', t('catOther')],
+      ];
+      const scopes = [
+        ['all', t('scopeAll')],
+        ['global', t('scopeGlobal')],
+        ['project', t('scopeProject')],
+      ];
+      document.getElementById('categoryBar').innerHTML =
+        cats.map(([key, label]) => `<button class="seg ${state.filterCategory === key ? 'active' : ''}" onclick="setCategory('${key}')">${escapeHtml(label)}</button>`).join('') +
+        '<span style="width:1px; background:var(--border); margin:0 4px;"></span>' +
+        scopes.map(([key, label]) => `<button class="seg ${state.filterScope === key ? 'active' : ''}" onclick="setScope('${key}')">${escapeHtml(label)}</button>`).join('');
+    }
+
+    function renderTargets() {
+      const box = document.getElementById('targetChecks');
+      if (box.children.length > 0) return;
+      box.innerHTML = state.harnesses.map(h => `
+        <label>
+          <input type="checkbox" name="syncTarget" value="${h.name}" ${h.name === 'opencode' ? 'checked' : ''} />
+          <span class="dot" style="background:${HARNESS_COLORS[h.name] || 'var(--accent)'}"></span>
+          ${escapeHtml(h.display_name)}
+        </label>
+      `).join('');
+    }
+
+    function setFilter(name) {
+      state.filterHarness = name;
+      renderHarnesses();
+      renderMemories();
+    }
+
+    function setCategory(cat) {
+      state.filterCategory = cat;
+      renderCategories();
+      renderMemories();
+    }
+
+    function setScope(sc) {
+      state.filterScope = sc;
+      renderCategories();
+      renderMemories();
+    }
+
+    function getFilteredMemories() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      return state.memories.filter(m => {
+        if (state.filterHarness !== 'all' && m.harness !== state.filterHarness) return false;
+        if (state.filterCategory !== 'all' && categoryGroup(m.category) !== state.filterCategory) return false;
+        if (state.filterScope !== 'all' && m.scope !== state.filterScope) return false;
+        if (q && !(m.title.toLowerCase().includes(q) || m.content.toLowerCase().includes(q) || (m.project || '').toLowerCase().includes(q))) {
+          return false;
+        }
+        return true;
+      });
+    }
+
+    function updateSyncScopeHint(filteredCount) {
+      const hint = document.getElementById('syncScopeHint');
+      hint.textContent = state.selectedIds.size > 0
+        ? t('syncScopeSelected')(state.selectedIds.size)
+        : t('syncScopeAll')(filteredCount);
+    }
+
+    function renderMemories() {
+      const filtered = getFilteredMemories();
+      document.getElementById('listTitle').textContent = `${t('nativeMemories')} (${filtered.length})`;
+      document.getElementById('selectedCountBadge').textContent = t('selectedForSync')(state.selectedIds.size);
+      updateSyncScopeHint(filtered.length);
+
+      const list = document.getElementById('memoryList');
+      if (!filtered.length) {
+        list.innerHTML = `<div class="empty">${escapeHtml(t('emptyList'))}</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(m => {
+        const checked = state.selectedIds.has(m.id) ? 'checked' : '';
+        const activeClass = state.activeMemoryId === m.id ? 'selected-row' : '';
+        const color = HARNESS_COLORS[m.harness] || 'var(--accent)';
+        return `
+          <div class="memory-row ${activeClass}" onclick="inspectMemory('${encodeURIComponent(m.id)}')">
+            <input type="checkbox" ${checked} onclick="toggleSelect(event, '${encodeURIComponent(m.id)}')" />
+            <div class="memory-main">
+              <div class="memory-title">
+                <span class="dot" style="background:${color}"></span>
+                <span>${escapeHtml(m.title)}</span>
+                <span class="badge">${escapeHtml(m.harness)}</span>
+                <span class="badge">${escapeHtml(m.category)}</span>
+                <span class="badge">~${m.token_estimate} tok</span>
+              </div>
+              <div class="memory-sub">${escapeHtml(m.project ? m.project + ' · ' : '')}${escapeHtml(m.source_path)}</div>
+              <div class="memory-snippet">${escapeHtml(m.content.slice(0, 220))}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleSelect(ev, encodedId) {
+      ev.stopPropagation();
+      const id = decodeURIComponent(encodedId);
+      if (state.selectedIds.has(id)) state.selectedIds.delete(id);
+      else state.selectedIds.add(id);
+      document.getElementById('selectedCountBadge').textContent = t('selectedForSync')(state.selectedIds.size);
+      updateSyncScopeHint(getFilteredMemories().length);
+    }
+
+    function selectAllVisible() {
+      getFilteredMemories().forEach(m => state.selectedIds.add(m.id));
+      renderMemories();
+    }
+
+    function clearSelection() {
+      state.selectedIds.clear();
+      renderMemories();
+    }
+
+    function inspectMemory(encodedId) {
+      state.activeMemoryId = decodeURIComponent(encodedId);
+      renderMemories();
+      renderInspector();
+    }
+
+    function renderInspector() {
+      const body = document.getElementById('inspectorBody');
+      const m = state.memories.find(item => item.id === state.activeMemoryId);
+      if (!m) {
+        body.innerHTML = `<div class="empty">${escapeHtml(t('inspectorEmpty'))}</div>`;
+        return;
+      }
+      const contentHtml = state.inspectorMode === 'rendered'
+        ? `<div class="md-view">${renderMarkdown(m.content)}</div>`
+        : `<pre>${escapeHtml(m.content)}</pre>`;
+
+      body.innerHTML = `
+        <div class="inspector-bar">
+          <strong style="font-size:15px;">${escapeHtml(m.title)}</strong>
+          <div>
+            <span class="badge">${escapeHtml(m.harness)}</span>
+            <span class="badge">${escapeHtml(m.category)}</span>
+            <span class="badge">~${m.token_estimate} ${escapeHtml(t('tokensUnit'))}</span>
+          </div>
+        </div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:10px; word-break:break-all;">
+          ${escapeHtml(t('sourceLabel'))}<code>${escapeHtml(m.source_path)}</code>
+        </div>
+        ${contentHtml}
+      `;
+    }
+
+    function renderDoctor() {
+      const badge = document.getElementById('doctorBadge');
+      badge.textContent = t('findingsCount')(state.issues.length);
+      badge.className = 'badge ' + (state.issues.some(i => i.severity === 'error') ? 'err' : state.issues.length ? 'warn' : 'ok');
+
+      const el = document.getElementById('doctorList');
+      if (!state.issues.length) {
+        el.innerHTML = `<div class="empty">${escapeHtml(t('doctorClean'))}</div>`;
+        return;
+      }
+      const sevMap = t('sev');
+      const codeMap = t('issueCode');
+      el.innerHTML = state.issues.map(i => `
+        <div class="issue-item">
+          <span class="badge ${i.severity === 'error' ? 'err' : i.severity === 'warning' ? 'warn' : ''}">${escapeHtml(sevMap[i.severity] || i.severity.toUpperCase())}</span>
+          <div>
+            <div style="font-weight:600; font-size:12px; color:var(--muted);">${escapeHtml(codeMap[i.code] || i.code)}</div>
+            <div>${escapeHtml(i.message)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function formatDiff(diffText) {
+      if (!diffText) return `<span style="color:var(--muted)">${escapeHtml(t('noChanges'))}</span>`;
+      return diffText.split('\n').map(line => {
+        const safe = escapeHtml(line);
+        if (line.startsWith('+') && !line.startsWith('+++')) return `<span class="diff-add">${safe}</span>`;
+        if (line.startsWith('-') && !line.startsWith('---')) return `<span class="diff-del">${safe}</span>`;
+        if (line.startsWith('@@')) return `<span class="diff-hunk">${safe}</span>`;
+        return safe;
+      }).join('\n');
+    }
+
+    async function runSync(apply) {
+      const targets = Array.from(document.querySelectorAll('input[name="syncTarget"]:checked')).map(el => el.value);
+      if (!targets.length) {
+        showToast(t('toastPickTarget'));
+        return;
+      }
+      const memoryIds = state.selectedIds.size > 0
+        ? Array.from(state.selectedIds)
+        : getFilteredMemories().map(m => m.id);
+      const redact = document.getElementById('redactToggle').checked;
+      const endpoint = apply ? '/api/sync/apply' : '/api/sync/preview';
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sources: state.harnesses.map(h => h.name),
+          targets,
+          memory_ids: memoryIds,
+          redact,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(t('toastError')(data.error || 'Sync failed'));
+        return;
+      }
+
+      const area = document.getElementById('syncPreviewArea');
+      area.innerHTML = (data.results || []).map(r => `
+        <div style="margin-bottom:12px;">
+          <div style="font-size:12px; margin-bottom:6px;">
+            <strong>${escapeHtml(r.target_harness)}</strong> &rarr; <code>${escapeHtml(r.target_path)}</code>
+            <span class="badge ${r.applied ? 'ok' : ''}">${escapeHtml(r.applied ? t('statusApplied') : r.changed ? t('statusPreview') : t('statusUnchanged'))}</span>
+            <span class="badge">${r.item_count} ${escapeHtml(t('itemsSuffix'))}</span>
+            ${r.redacted_count ? `<span class="badge warn">${escapeHtml(t('redactedTag')(r.redacted_count))}</span>` : ''}
+          </div>
+          <pre>${formatDiff(r.diff)}</pre>
+        </div>
+      `).join('');
+
+      showToast(apply ? t('toastApplied') : t('toastPreview'));
+      if (apply) loadOverview();
+    }
+
+    applyStaticTranslations();
+    loadOverview();
+  </script>
+</body>
+</html>

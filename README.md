@@ -1,8 +1,16 @@
 # MemBridge
 
+[![CI](https://github.com/longint2/membridge/actions/workflows/ci.yml/badge.svg)](https://github.com/longint2/membridge/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#quickstart)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/demo-interactive%20UI-6366f1.svg)](https://longint2.github.io/membridge/)
+
 **Visual native memory manager and cross-harness sync bridge for Codex, Claude Code, Antigravity, OpenCode, Cursor, Windsurf, and Gemini CLI.**
 
 > Keep using each coding agent's **native** memory system. MemBridge discovers, visualizes, audits, and safely syncs native memories across harnesses — **zero external DB, zero cloud, zero extra LLM token cost.**
+>
+> **[Try the Interactive Browser Demo &rarr;](https://longint2.github.io/membridge/)** (no install required)
 
 ## Preview
 
@@ -42,10 +50,10 @@ Instead of forcing you onto another heavy MCP memory server that duplicates nati
 
 ```bash
 # Run immediately without cloning (via uvx)
-uvx membridge-cli ui
+uvx --from git+https://github.com/longint2/membridge.git membridge ui
 
-# Or install globally
-pip install membridge-cli
+# Or install globally with pip
+pip install git+https://github.com/longint2/membridge.git
 
 # Or install from source
 git clone https://github.com/longint2/membridge.git
