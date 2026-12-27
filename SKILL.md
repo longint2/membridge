@@ -1,12 +1,12 @@
 ---
 name: membridge
-description: Inspect, audit, and sync native coding-agent memories across Codex CLI, Claude Code, OpenCode, and Gemini CLI without replacing native memory systems or burning extra LLM tokens.
+description: Inspect, audit, and sync native coding-agent memories across Codex, Claude Code, Antigravity, OpenCode, Cursor, Windsurf, and Gemini CLI without replacing native memory systems or burning extra LLM tokens.
 ---
 
 # MemBridge Skill
 
 Use `membridge` when the user wants to:
-- See what memories exist across **Codex CLI**, **Claude Code**, **OpenCode**, and **Gemini CLI**
+- See what native memories, rules, and skills exist across **Codex**, **Claude Code**, **Antigravity**, **OpenCode**, **Cursor**, **Windsurf**, and **Gemini CLI**
 - Sync native memories from one harness to another (e.g., Codex -> OpenCode or Claude Code -> Codex)
 - Audit native memories for leaked secrets, duplicates, or token bloat
 - Launch the local Visual Memory Dashboard (`membridge ui`)
@@ -32,6 +32,9 @@ membridge sync --from codex --to opencode,claude
 
 # 6. Open the local Visual Memory Dashboard
 membridge ui
+
+# 7. Watch and auto-sync native memory changes live
+membridge watch --from all --to opencode,codex,cursor --scope global
 ```
 
 ## Safety Rules

@@ -44,7 +44,18 @@ Instead of forcing you onto another heavy MCP memory server that duplicates nati
   - **Built-in 3-step Quick Guide**
 - **Non-destructive Managed Sync**: Writes only inside `<!-- membridge:start --> ... <!-- membridge:end -->` blocks, strips managed blocks on read (100% idempotent, zero feedback loops), and creates automatic timestamped backups in `~/.membridge/backups/`.
 - **Built-in Secret Redaction & Doctor (`membridge doctor`)**: Automatically detects and redacts leaked API keys/tokens (OpenAI, Anthropic, GitHub, AWS, Bearer, private keys, inline passwords) before syncing, and flags duplicates and token bloat.
-- **Agent-Friendly**: Ships with `SKILL.md` and `--json` output on every CLI command.
+- **Agent-Friendly**: Ships with an installable Agent Skill (`skills/membridge/SKILL.md`) and `--json` output on every CLI command.
+
+## Install as an Agent Skill
+
+MemBridge ships an installable Agent Skill (`skills/membridge/SKILL.md`) for **Codex**, **Claude Code**, **Antigravity**, **OpenCode**, **Cursor**, **Windsurf**, and **Gemini CLI**:
+
+```bash
+# Install via the skills CLI
+npx skills add longint2/membridge
+```
+
+Or copy `skills/membridge/SKILL.md` directly into your harness's skills directory (for example `~/.codex/skills/membridge/SKILL.md` or `~/.claude/skills/membridge/SKILL.md`).
 
 ## Quickstart
 
