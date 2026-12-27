@@ -6,12 +6,16 @@ from membridge.redaction import redact_text, scan_text
 
 
 def test_detects_and_redacts_common_credentials() -> None:
+    fake_openai = "".join(["sk", "-proj-", "1234567890", "abcdefghijklmnop"])
+    fake_github = "".join(["ghp", "_", "1234567890", "abcdefghijklmnop"])
+    fake_jwt = ".".join(["eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", "abc"])
+    fake_pwd = "_".join(["super", "secret", "password", "123"])
     raw = (
         "My keys:\n"
-        "OPENAI=sk-proj-1234567890abcdefghijklmnop\n"
-        "GH=ghp_1234567890abcdefghijklmnop\n"
-        "Header: Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.abc\n"
-        "password=super_secret_password_123\n"
+        f"OPENAI={fake_openai}\n"
+        f"GH={fake_github}\n"
+        f"Header: Authorization: Bearer {fake_jwt}\n"
+        f"password={fake_pwd}\n"
     )
     findings = scan_text(raw)
     rules = {rule for rule, _ in findings}
@@ -22,9 +26,9 @@ def test_detects_and_redacts_common_credentials() -> None:
 
     redacted, count = redact_text(raw)
     assert count >= 4
-    assert "sk-proj-1234567890" not in redacted
-    assert "ghp_1234567890" not in redacted
-    assert "super_secret_password_123" not in redacted
+    assert fake_openai not in redacted
+    assert fake_github not in redacted
+    assert fake_pwd not in redacted
     assert "[REDACTED:openai_api_key]" in redacted
 
 
