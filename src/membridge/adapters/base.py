@@ -32,7 +32,7 @@ def upsert_managed_block(existing_text: str, block_body: str) -> str:
             rf"{re.escape(MANAGED_START)}.*?{re.escape(MANAGED_END)}",
             re.DOTALL,
         )
-        updated = pattern.sub(block, existing_text, count=1)
+        updated = pattern.sub(lambda _: block, existing_text, count=1)
         return updated.rstrip() + "\n"
     base = existing_text.rstrip()
     if not base:

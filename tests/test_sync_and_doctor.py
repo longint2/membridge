@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from membridge.adapters.base import upsert_managed_block
 from membridge.doctor import run_doctor
-from membridge.sync import sync_memories
+from membridge.models import MemoryItem
+from membridge.sync import render_synced_markdown, sync_memories
 
 
 def _seed_harnesses(tmp_path: Path) -> None:
@@ -71,3 +73,40 @@ def test_doctor_flags_secrets_and_duplicates(tmp_path: Path) -> None:
     codes = {i.code for i in issues}
     assert "secret_detected" in codes
     assert "duplicate" in codes
+
+
+def test_upsert_managed_block_preserves_backslashes() -> None:
+    initial = upsert_managed_block("# Native\n", "first body")
+    payload = r"Regex \d+\n\t and Windows path C:\Users\new and group \1"
+    updated = upsert_managed_block(initial, payload)
+    assert payload in updated
+    # Replacing a second time stays strictly idempotent
+    assert upsert_managed_block(updated, payload) == updated
+
+
+def test_render_synced_markdown_redacts_titles() -> None:
+    item = MemoryItem(
+        id="t1",
+        harness="codex",
+        category="memory",
+        title="Debug ghp_1234567890abcdefghijklmnop key",
+        content="Normal body text.",
+        source_path="/tmp/note.md",
+    )
+    rendered, count = render_synced_markdown([item], redact=True)
+    assert "ghp_1234567890" not in rendered
+    assert "### Debug [REDACTED:github_token] key" in rendered
+    assert count == 1
+
+
+def test_rapid_backups_do_not_overwrite(tmp_path: Path) -> None:
+    from membridge.sync import _backup_file
+
+    target = tmp_path / "AGENTS.md"
+    target.write_text("v1", encoding="utf-8")
+    b1 = _backup_file(target, tmp_path)
+    target.write_text("v2", encoding="utf-8")
+    b2 = _backup_file(target, tmp_path)
+    assert b1 != b2
+    assert Path(b1).read_text(encoding="utf-8") == "v1"
+    assert Path(b2).read_text(encoding="utf-8") == "v2"

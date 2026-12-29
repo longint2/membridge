@@ -76,14 +76,16 @@ def render_synced_markdown(
     ]
     total_redactions = 0
     for item in items:
+        title = item.title
         body = item.content.strip()
         if redact:
-            body, count = redact_text(body)
-            total_redactions += count
+            title, title_count = redact_text(title)
+            body, body_count = redact_text(body)
+            total_redactions += title_count + body_count
         meta_bits = [f"source: `{item.harness}`", f"category: `{item.category}`"]
         if item.project:
             meta_bits.append(f"project: `{item.project}`")
-        lines.append(f"### {item.title}")
+        lines.append(f"### {title}")
         lines.append(f"<!-- {', '.join(meta_bits)} -->")
         lines.append("")
         lines.append(body)
@@ -97,9 +99,13 @@ def _backup_file(target_path: Path, home: Path) -> str:
         return ""
     backup_root = home / ".membridge" / "backups"
     backup_root.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ")
     safe_name = target_path.as_posix().lstrip("/").replace("/", "__")
     dest = backup_root / f"{stamp}__{safe_name}"
+    seq = 1
+    while dest.exists():
+        dest = backup_root / f"{stamp}_{seq}__{safe_name}"
+        seq += 1
     shutil.copy2(target_path, dest)
     return str(dest)
 

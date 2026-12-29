@@ -105,10 +105,50 @@ def make_handler(home: Path | None = None) -> type[BaseHTTPRequestHandler]:
 
             self._send_json({"error": "Not found"}, status=HTTPStatus.NOT_FOUND)
 
+        def _is_trusted_post(self) -> tuple[bool, HTTPStatus, str]:
+            content_type = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+            if content_type != "application/json":
+                return (
+                    False,
+                    HTTPStatus.UNSUPPORTED_MEDIA_TYPE,
+                    "Content-Type must be application/json",
+                )
+
+            sec_fetch_site = (self.headers.get("Sec-Fetch-Site") or "").strip().lower()
+            if sec_fetch_site and sec_fetch_site not in ("same-origin", "none"):
+                return (
+                    False,
+                    HTTPStatus.FORBIDDEN,
+                    "Cross-site POST requests are rejected",
+                )
+
+            origin = (self.headers.get("Origin") or "").strip()
+            if origin:
+                parsed_origin = urlparse(origin)
+                server_port = self.server.server_address[1]
+                allowed_hosts = {"127.0.0.1", "localhost", "::1"}
+                if (
+                    parsed_origin.scheme != "http"
+                    or parsed_origin.hostname not in allowed_hosts
+                    or parsed_origin.port != server_port
+                ):
+                    return (
+                        False,
+                        HTTPStatus.FORBIDDEN,
+                        "Untrusted Origin header",
+                    )
+
+            return True, HTTPStatus.OK, ""
+
         def do_POST(self) -> None:  # noqa: N802
             parsed = urlparse(self.path)
             if parsed.path not in ("/api/sync/preview", "/api/sync/apply"):
                 self._send_json({"error": "Not found"}, status=HTTPStatus.NOT_FOUND)
+                return
+
+            ok, err_status, err_msg = self._is_trusted_post()
+            if not ok:
+                self._send_json({"error": err_msg}, status=err_status)
                 return
 
             try:

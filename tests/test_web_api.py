@@ -5,7 +5,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import threading
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+
+import pytest
 
 from membridge.web.server import create_server
 
@@ -60,6 +63,27 @@ def test_web_ui_and_sync_endpoints(tmp_path: Path) -> None:
             applied = json.loads(resp.read().decode("utf-8"))
             assert applied["results"][0]["applied"] is True
             assert (tmp_path / ".config" / "opencode" / "AGENTS.md").is_file()
+
+        # 5. Reject text/plain and cross-origin CSRF POSTs
+        req_text = Request(
+            f"http://127.0.0.1:{port}/api/sync/apply",
+            data=json.dumps({"sources": ["codex"], "targets": ["opencode"], "redact": False}).encode("utf-8"),
+            headers={"Content-Type": "text/plain"},
+            method="POST",
+        )
+        with pytest.raises(HTTPError) as exc_text:
+            urlopen(req_text)
+        assert exc_text.value.code == 415
+
+        req_evil_origin = Request(
+            f"http://127.0.0.1:{port}/api/sync/apply",
+            data=json.dumps({"sources": ["codex"], "targets": ["opencode"], "redact": False}).encode("utf-8"),
+            headers={"Content-Type": "application/json", "Origin": "https://evil.example"},
+            method="POST",
+        )
+        with pytest.raises(HTTPError) as exc_origin:
+            urlopen(req_evil_origin)
+        assert exc_origin.value.code == 403
     finally:
         server.shutdown()
         server.server_close()
