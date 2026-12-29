@@ -6,6 +6,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 [![Live Demo](https://img.shields.io/badge/demo-interactive%20UI-6366f1.svg)](https://longint2.github.io/membridge/)
 
+[English](README.md) · [简体中文](README.zh-CN.md)
+
 **Visual native memory manager and cross-harness sync bridge for Codex, Claude Code, Antigravity, OpenCode, Cursor, Windsurf, and Gemini CLI.**
 
 > Keep using each coding agent's **native** memory system. MemBridge discovers, visualizes, audits, and safely syncs native memories across harnesses — **zero external DB, zero cloud, zero extra LLM token cost.**
