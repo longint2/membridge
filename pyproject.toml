@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "membridge-cli"
 version = "0.2.0"
 description = "Visual native memory manager and cross-harness sync bridge for Codex, Claude Code, Antigravity, OpenCode, Cursor, Windsurf, and Gemini CLI."
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [
     {name = "longint2", email = "251122526+longint2@users.noreply.github.com"}
@@ -17,11 +18,12 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Software Development :: Build Tools",
 ]
 dependencies = []
@@ -31,7 +33,7 @@ rich = ["rich>=13.0"]
 dev = ["pytest>=8.0", "rich>=13.0"]
 
 [project.urls]
-Homepage = "https://github.com/longint2/membridge"
+Homepage = "https://longint2.github.io/membridge/"
 Repository = "https://github.com/longint2/membridge"
 Issues = "https://github.com/longint2/membridge/issues"
 
